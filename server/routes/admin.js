@@ -73,10 +73,7 @@ router.post('/upload', upload.array('images', 10), async (req, res) => {
 
 // ============ KOMAND ============
 router.get('/orders', async (req, res) => {
-  try {
-    const ords = await db.all('SELECT * FROM orders ORDER BY created_at DESC');
-    res.json(ords);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  try { res.json(await db.all('SELECT * FROM orders ORDER BY created_at DESC')); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 router.put('/orders/:id/status', async (req, res) => {
@@ -93,7 +90,7 @@ router.get('/registered-customers', async (req, res) => {
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// ============ ADS (PIBLISITE) ============
+// ============ ADS (PIBLISITE AK ESTATISTIK) ============
 router.get('/ads', async (req, res) => {
   try {
     const ads = await db.all(`
@@ -104,7 +101,6 @@ router.get('/ads', async (req, res) => {
     `);
     res.json(ads);
   } catch (e) { res.status(500).json({ error: e.message }); }
-}); }
 });
 
 router.post('/ads', async (req, res) => {
@@ -123,74 +119,3 @@ router.delete('/ads/:id', async (req, res) => {
   try { await db.run('DELETE FROM ads WHERE id = $1', [req.params.id]); res.json({ success: true }); } 
   catch (e) { res.status(500).json({ error: e.message }); }
 });
-
-// ============ KONFIGIRASYON (SETTINGS) ============
-router.get('/settings', async (req, res) => {
-  try {
-    const rows = await db.all('SELECT * FROM settings');
-    const obj = {};
-    rows.forEach(function(r) { obj[r.key] = r.value; });
-    res.json(obj);
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.put('/settings', async (req, res) => {
-  try {
-    const updates = req.body || {};
-    const keys = Object.keys(updates);
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      let val = String(updates[k]);
-      // Ajoute https:// si se yon lyen sosyal epi li manke l
-      if (['instagram', 'tiktok', 'youtube'].includes(k) && val && !val.startsWith('http')) {
-        val = 'https://' + val;
-      }
-      await db.run(`INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [k, val]);
-    }
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-// ============ CHANJE MODPAS ============
-router.post('/change-password', async (req, res) => {
-  try {
-    const b = req.body || {};
-    if (!b.current || !b.next || b.next.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
-    const user = await db.get('SELECT * FROM users WHERE id = $1', [req.user.id]);
-    if (!bcrypt.compareSync(b.current, user.password)) return res.status(401).json({ error: 'Current password is incorrect' });
-    const hash = bcrypt.hashSync(b.next, 10);
-    await db.run('UPDATE users SET password = $1 WHERE id = $2', [hash, req.user.id]);
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-
-// ============ AFILYE ============
-router.get('/affiliates', async (req, res) => {
-  try { res.json(await db.all('SELECT * FROM affiliates ORDER BY created_at DESC')); } 
-  catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.post('/affiliates', async (req, res) => {
-  try {
-    const { name, email } = req.body;
-    if (!name || !email) return res.status(400).json({ error: 'Name and email required' });
-    const code = 'AFF-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-    await db.run('INSERT INTO affiliates (name, email, code) VALUES ($1, $2, $3)', [name, email, code]);
-    res.json({ success: true, code });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.put('/affiliates/:id', async (req, res) => {
-  try {
-    await db.run('UPDATE affiliates SET status = $1 WHERE id = $2', [req.body.status, req.params.id]);
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-router.delete('/affiliates/:id', async (req, res) => {
-  try { await db.run('DELETE FROM affiliates WHERE id = $1', [req.params.id]); res.json({ success: true }); } 
-  catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-module.exports = router;
