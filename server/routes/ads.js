@@ -10,7 +10,7 @@ router.get('/', async (req, res) => {
   try {
     const rows = await db.all('SELECT * FROM ads WHERE active = 1 ORDER BY sort_order ASC');
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // Jwenn yon sèl piblisite (ak verifye si kliyan an te like l deja)
@@ -29,69 +29,59 @@ router.get('/:id', async (req, res) => {
       } catch (err) {}
     }
     res.json({ ...ad, hasLiked });
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// LIKE (Yon sèl fwa / Toggle)
+// KONTE VIEW (Nou ajoute wout sa a)
+router.post('/:id/view', async (req, res) => {
+  try {
+    await db.run('UPDATE ads SET views = COALESCE(views, 0) + 1 WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// LIKE (Toggle)
 router.post('/:id/like', requireCustomer, async (req, res) => {
   try {
     const existing = await db.get('SELECT id FROM ad_likes WHERE ad_id = $1 AND customer_id = $2', [req.params.id, req.customer.id]);
     if (existing) {
-      // Retire Like a
       await db.run('DELETE FROM ad_likes WHERE id = $1', [existing.id]);
       await db.run('UPDATE ads SET likes = GREATEST(COALESCE(likes, 0) - 1, 0) WHERE id = $1', [req.params.id]);
       const ad = await db.get('SELECT likes FROM ads WHERE id = $1', [req.params.id]);
       res.json({ success: true, liked: false, likes: ad.likes });
     } else {
-      // Ajoute Like a
       await db.run('INSERT INTO ad_likes (ad_id, customer_id) VALUES ($1, $2)', [req.params.id, req.customer.id]);
       await db.run('UPDATE ads SET likes = COALESCE(likes, 0) + 1 WHERE id = $1', [req.params.id]);
       const ad = await db.get('SELECT likes FROM ads WHERE id = $1', [req.params.id]);
       res.json({ success: true, liked: true, likes: ad.likes });
     }
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// JWENN KOMANTÈ
+// KOMANTÈ
 router.get('/:id/comments', async (req, res) => {
   try {
     const rows = await db.all('SELECT * FROM ad_comments WHERE ad_id = $1 ORDER BY created_at DESC', [req.params.id]);
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// KOMANTE (Obligatwa pou konekte)
 router.post('/:id/comments', requireCustomer, async (req, res) => {
   try {
     const { comment } = req.body;
     if (!comment) return res.status(400).json({ error: 'Comment required' });
-    
     const customer = await db.get('SELECT full_name FROM customers WHERE id = $1', [req.customer.id]);
-    await db.run(
-      'INSERT INTO ad_comments (ad_id, customer_id, user_name, comment) VALUES ($1, $2, $3, $4)',
-      [req.params.id, req.customer.id, customer.full_name, comment]
-    );
+    await db.run('INSERT INTO ad_comments (ad_id, customer_id, user_name, comment) VALUES ($1, $2, $3, $4)', [req.params.id, req.customer.id, customer.full_name, comment]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// EFASE KOMANTÈ
 router.delete('/comments/:commentId', requireCustomer, async (req, res) => {
   try {
     const comment = await db.get('SELECT * FROM ad_comments WHERE id = $1', [req.params.commentId]);
-    if (!comment) return res.status(404).json({ error: 'Comment not found' });
+    if (!comment) return res.status(404).json({ error: 'Not found' });
     if (comment.customer_id !== req.customer.id) return res.status(403).json({ error: 'Unauthorized' });
-    
     await db.run('DELETE FROM ad_comments WHERE id = $1', [req.params.commentId]);
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: 'Erè' }); }
-});
-
-
-// Konte yon View lè yon moun gade yon pub
-router.post('/:id/view', async (req, res) => {
-  try {
-    await db.run('UPDATE ads SET views = COALESCE(views, 0) + 1 WHERE id = $1', [req.params.id]);
     res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
