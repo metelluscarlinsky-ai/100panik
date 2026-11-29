@@ -26,8 +26,8 @@
   .reel-actions { position: absolute; right: 15px; bottom: 80px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
   .action-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 50px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
   .action-btn svg { width: 22px; height: 22px; }
-  .action-btn.liked { background: rgba(255, 127, 0, 0.2); border-color: var(--orange); color: var(--orange); }
-  .action-btn.liked svg { fill: var(--orange); stroke: var(--orange); }
+  .action-btn.liked { background: rgba(255, 0, 64, 0.2); border-color: #ff0040; color: #ff0040; }
+  .action-btn.liked svg { fill: #ff0040; stroke: #ff0040; }
   .action-btn.saved { color: #ffd700; border-color: #ffd700; background: rgba(255, 215, 0, 0.1); }
   .sound-btn { position: absolute; top: 70px; right: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 100; }
 
@@ -46,7 +46,7 @@
   .ig-actions { padding: 12px 16px 8px; display: flex; gap: 16px; }
   .ig-btn { background: none; border: none; color: var(--text); cursor: pointer; }
   .ig-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .ig-btn.liked svg { fill: var(--orange); stroke: var(--orange); }
+  .ig-btn.liked svg { fill: #ff0040; stroke: #ff0040; }
   .ig-btn.saved svg { fill: #ffd700; stroke: #ffd700; }
   
   .ig-likes { padding: 0 16px; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
@@ -86,9 +86,7 @@
 <div id="feed-view" class="view-container"><div class="feed-content" id="feed-posts"></div></div>
 
 <!-- BOUTON POU AJOUTE PÒS -->
-<button class="fab" onclick="openUploadModal()">
-  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-</button>
+
 
 <!-- MODAL UPLOAD -->
 <div class="upload-modal" id="upload-modal">
@@ -140,7 +138,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    if (!isLoggedIn()) document.querySelector('.fab').style.display = 'none';
+    
     await fetchAllData();
     renderAll();
   });
@@ -185,9 +183,10 @@
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
             <img src="${brandAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #fff; object-fit:cover;">
             <div style="font-size: 20px; font-weight: 700;">${ad.title || '100PANIK'}</div>
+            <div style="font-size: 13px; color: #ccc; margin-left: 10px;">👁 ${ad.views || 0} views</div>
           </div>
           <div class="reel-actions">
-            <button class="action-btn ${ad.hasLiked ? 'liked' : ''}" onclick="toggleReelLike(${ad.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span style="font-size:11px;">${ad.likes || 0}</span></button>
+            <button class="action-btn ${ad.hasLiked ? 'liked' : ''}" onclick="toggleReelLike(${ad.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span style="font-size:11px;">${ad.likes || 0}</span></button>
             <button class="action-btn" onclick="openReelComments(${ad.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
             <button class="action-btn ${isSaved(ad.media_url) ? 'saved' : ''}" onclick="toggleArchive(this, '${ad.media_url}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
           </div>
@@ -211,7 +210,7 @@
         </div>
       `;
     } else {
-      mediaHTML = `<div class="ig-media-container"><img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'"></div>`;
+      mediaHTML = `<div class="ig-media-container" onclick="toggleFeedLike(${ad.id})" style="cursor:pointer;"><img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'"></div>`;
     }
 
     let userAvatar = isUserPost ? `<div class="ig-avatar" style="display:flex;align-items:center;justify-content:center;background:#333;color:#fff;">${ad.user_name.charAt(0)}</div>` : `<img src="${brandAvatar}" class="ig-avatar">`;
@@ -229,7 +228,7 @@
         ${mediaHTML}
         ${!isUserPost ? `
           <div class="ig-actions">
-            <button class="ig-btn ${ad.hasLiked ? 'liked' : ''}" onclick="toggleFeedLike(${ad.id})"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="ig-btn ${ad.hasLiked ? 'liked' : ''}" onclick="toggleFeedLike(${ad.id})"><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></button>
             <button class="ig-btn ${isSaved(ad.media_url) ? 'saved' : ''}" onclick="toggleArchive(this, '${ad.media_url}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
           </div>
           <div class="ig-likes">${ad.likes || 0} likes</div>
@@ -277,10 +276,21 @@
     if (res.ok) fetchAllData().then(renderAll);
   }
 
-  async function toggleFeedLike(id) {
+    async function toggleFeedLike(id) {
     if (!isLoggedIn()) return window.location.href = '/login.html?redirect=/ads.html';
-    const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
-    if (res.ok) fetchAllData().then(renderAll);
+    try {
+      const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        // Mete ajou UI a san rafrechi paj la nèt pou l pa sote
+        const likesEl = document.getElementById('feed-likes-' + id);
+        if (likesEl) likesEl.textContent = data.likes + ' likes • 0 views'; // views ap ajoute pa observer a
+        const btn = document.getElementById('feed-like-btn-' + id);
+        if (btn) {
+          if (data.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
+        }
+      }
+    } catch (e) { console.error(e); }
   }
 
   function openUploadModal() {
