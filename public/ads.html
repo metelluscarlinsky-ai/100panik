@@ -107,7 +107,7 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=final_media_fix"></script>
+<script src="/js/app.js?v=1795947003"></script>
 <script>
   let allAds = [];
   let allUserPosts = [];
@@ -207,10 +207,7 @@
     if (isVid) {
       mediaHTML = `
         <div class="ig-media-container" style="cursor:pointer;" onclick="switchView('reels', ${ad.id})">
-          <video src="${ad.media_url}" class="ig-media" muted playsinline preload="metadata" style="filter: brightness(0.7);"></video>
-          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
-            <svg width="60" height="60" fill="white" viewBox="0 0 24 24" style="filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          </div>
+          <video src="${ad.media_url}" class="ig-media feed-video" muted loop autoplay playsinline preload="metadata"></video>
         </div>
       `;
     } else {
