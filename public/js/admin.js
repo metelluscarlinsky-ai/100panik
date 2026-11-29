@@ -269,44 +269,36 @@ function loadAds() {
     var list = document.getElementById('ads-list');
     if (!list) return;
     if (!ads.length) { list.innerHTML = '<p style="color:#888; text-align:center;">No ads found.</p>'; return; }
+    
     var html = '';
     ads.forEach(function(a) {
-      var media = a.type === 'image' ? '<img src="' + a.media_url + '">' : '<div style="width:80px; height:80px; background:#222; display:flex; align-items:center; justify-content:center; color:#888; border-radius:12px; font-size:12px;">Video</div>';
-      html += '<div class="product-card" style="flex-direction: column; align-items: stretch;">' +
-        '<div style="display:flex; gap:15px; align-items:center; margin-bottom:15px;">' + 
-          media +
-          '<div class="product-info"><h3>' + (a.title || 'Ad') + '</h3></div>' +
+      var media = a.type === 'image' ? '<img src="' + a.media_url + '" style="width:100%; height:150px; object-fit:cover; border-radius:12px;">' : '<div style="width:100%; height:150px; background:#222; display:flex; align-items:center; justify-content:center; color:#888; border-radius:12px;">Video</div>';
+      
+      html += '<div class="product-card" style="flex-direction: column; align-items: stretch; padding: 15px;">' +
+        '<div style="margin-bottom: 15px;">' + media + '</div>' +
+        '<h3 style="font-size:16px; margin-bottom:15px; color:#fff;">' + (a.title || 'Ad') + '</h3>' +
+        
+        '<div style="display:flex; justify-content:space-around; background:#0a0a0a; padding:12px; border-radius:10px; border:1px solid #222; margin-bottom:15px;">' +
+          '<div style="text-align:center;">' +
+            '<div style="color:#00f0ff; font-weight:bold; font-size:18px;">' + (a.views || 0) + '</div>' +
+            '<div style="color:#888; font-size:11px;">Views</div>' +
+          '</div>' +
+          '<div style="text-align:center;">' +
+            '<div style="color:#ff7f00; font-weight:bold; font-size:18px;">' + (a.like_count || 0) + '</div>' +
+            '<div style="color:#888; font-size:11px;">Likes</div>' +
+          '</div>' +
+          '<div style="text-align:center;">' +
+            '<div style="color:#00ff88; font-weight:bold; font-size:18px;">' + (a.comment_count || 0) + '</div>' +
+            '<div style="color:#888; font-size:11px;">Comments</div>' +
+          '</div>' +
         '</div>' +
-        '<div style="background:#0a0a0a; padding:10px; border-radius:8px; display:flex; justify-content:space-around; font-size:13px; border:1px solid #222;">' +
-          '<div style="text-align:center;"><span style="color:#00f0ff; font-weight:bold; font-size:16px;">' + (a.views || 0) + '</span><br><span style="color:#888;">Views</span></div>' +
-          '<div style="text-align:center;"><span style="color:#ff7f00; font-weight:bold; font-size:16px;">' + (a.like_count || 0) + '</span><br><span style="color:#888;">Likes</span></div>' +
-          '<div style="text-align:center;"><span style="color:#00ff88; font-weight:bold; font-size:16px;">' + (a.comment_count || 0) + '</span><br><span style="color:#888;">Comments</span></div>' +
-        '</div>' +
-        '<div style="margin-top:15px; text-align:right;">' +
-          '<button class="btn btn-danger" onclick="deleteAd(' + a.id + ')">Delete</button>' +
-        '</div>' +
+        
+        '<button class="btn btn-danger" onclick="deleteAd(' + a.id + ')" style="width:100%;">Delete</button>' +
       '</div>';
     });
     list.innerHTML = html;
   }).catch(function(err) { console.error(err); });
 }
-
-document.getElementById('form-ad').addEventListener('submit', function(e) {
-  e.preventDefault();
-  var imgUrl = document.getElementById('a-img-url').value;
-  var isVideo = imgUrl.toLowerCase().match(/\.(mp4|webm|mov|ogg)$/);
-  var body = {
-    title: document.getElementById('a-title').value,
-    type: isVideo ? 'video' : 'image',
-    media_url: imgUrl,
-    active: 1
-  };
-  apiCall('/admin/ads', 'POST', body).then(function() {
-    closeModal('modal-ad');
-    showToast('Ad saved!');
-    loadAds();
-  }).catch(function(err) { alert(err.message); });
-});
 
 function deleteAd(id) {
   if (confirm('Delete this ad?')) {
