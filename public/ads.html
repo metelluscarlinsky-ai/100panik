@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
   body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
 
-  /* ANIMASYON KÈ A */
+  /* ANIMASYON KÈ A (POU LIKE) */
   @keyframes heartPop {
     0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
     50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
@@ -21,7 +21,7 @@
     pointer-events: none; z-index: 999;
     animation: heartPop 0.6s ease-out forwards;
   }
-  .heart-anim svg { width: 100px; height: 100px; fill: var(--red); filter: drop-shadow(0 0 10px rgba(255,0,64,0.8)); }
+  .heart-anim svg { width: 100px; height: 100px; fill: var(--cyan); filter: drop-shadow(0 0 10px rgba(0,240,255,0.8)); }
 
   .top-nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; background: rgba(10, 10, 10, 0.9); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border); display: flex; justify-content: center; gap: 20px; padding: 15px; }
   .nav-btn { background: none; border: none; color: var(--text-muted); font-size: 16px; font-weight: 600; cursor: pointer; padding-bottom: 5px; }
@@ -30,19 +30,46 @@
   .view-container { height: 100vh; width: 100%; display: none; padding-top: 60px; }
   .view-container.active { display: block; }
 
-  /* REELS */
+  /* =========================================
+     REELS VIEW (VIDEYO)
+  ========================================= */
   #reels-view { overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
   #reels-view::-webkit-scrollbar { display: none; }
+  
   .reel-slide { height: calc(100vh - 60px); width: 100%; scroll-snap-align: start; position: relative; display: flex; align-items: center; justify-content: center; background: #000; }
   .reel-media { width: 100%; height: 100%; object-fit: cover; background: #000; }
   .reel-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 40%); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
+  
   .reel-actions { position: absolute; right: 15px; bottom: 80px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
   .action-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 50px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; cursor: pointer; transition: 0.2s; }
   .action-btn svg { width: 22px; height: 22px; }
-  .action-btn.liked { background: rgba(0, 240, 255, 0.2); border-color: #00f0ff; color: #00f0ff; }
-  .action-btn.liked svg { fill: #00f0ff; stroke: #00f0ff; }
+  
+  /* DYAMAN LIKE (CYAN) */
+  .action-btn.liked { background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); color: var(--cyan); }
+  .action-btn.liked svg { fill: var(--cyan); stroke: var(--cyan); }
 
-  /* FEED */
+  /* BOUTON SON AN (FIKSE AK STYLE DIRÈK) */
+  .sound-btn {
+    position: absolute;
+    top: 80px; 
+    right: 15px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    width: 45px; 
+    height: 45px;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    color: #fff; 
+    cursor: pointer; 
+    z-index: 9999;
+  }
+  .sound-btn svg { width: 24px; height: 24px; }
+
+  /* =========================================
+     FEED VIEW (FOTO AK KOMANTÈ)
+  ========================================= */
   #feed-view { overflow-y: auto; padding-bottom: 80px; }
   .feed-content { max-width: 500px; margin: 0 auto; width: 100%; }
   .ig-post { background: var(--card-bg); border-bottom: 1px solid var(--border); margin-bottom: 10px; display: flex; flex-direction: column; position: relative; }
@@ -56,13 +83,21 @@
   .ig-actions { padding: 12px 16px 8px; display: flex; gap: 16px; }
   .ig-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 0; }
   .ig-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .ig-btn.liked svg { fill: #00f0ff; stroke: #00f0ff; filter: drop-shadow(0 0 10px rgba(0,240,255,0.8)); }
+  .ig-btn.liked svg { fill: var(--cyan); stroke: var(--cyan); filter: drop-shadow(0 0 10px rgba(0,240,255,0.8)); }
   
   .ig-likes { padding: 0 16px; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
   .ig-caption { padding: 0 16px; font-size: 14px; margin-bottom: 8px; }
-  .ig-caption span { font-weight: 600; margin-right: 5px; }
+  
+  .ig-add-comment { display: flex; padding: 12px 16px; border-top: 1px solid var(--border); gap: 10px; }
+  .ig-add-comment input { flex: 1; background: transparent; border: none; color: #fff; outline: none; }
+  .ig-add-comment button { background: none; border: none; color: var(--cyan); font-weight: 600; cursor: pointer; }
 
-  /* MODAL KOMANTÈ POU REELS */
+  /* LIGHTBOX */
+  #image-lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; align-items: center; justify-content: center; cursor: zoom-out; }
+  #image-lightbox img { max-width: 95%; max-height: 95vh; object-fit: contain; }
+  .lb-close { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; }
+
+  /* MODAL KOMANTÈ REELS */
   .modal-comments { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; align-items: flex-end; }
   .modal-comments.open { display: flex; }
   .modal-content { background: #141414; width: 100%; height: 60vh; border-radius: 20px 20px 0 0; padding: 20px; display: flex; flex-direction: column; }
@@ -70,20 +105,6 @@
   .modal-comments-list { flex: 1; overflow-y: auto; }
   .modal-comment-item { margin-bottom: 12px; font-size: 14px; }
   .modal-comment-item span { font-weight: 600; color: var(--cyan); margin-right: 5px; }
-
-  /* BOUTON SON AN */
-  .sound-btn {
-    position: absolute;
-    top: 70px; right: 15px;
-    background: rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.3);
-    border-radius: 50%;
-    width: 35px; height: 35px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; cursor: pointer; z-index: 100;
-  }
-  .sound-btn svg { width: 18px; height: 18px; }
-
 </style>
 </head>
 <body>
@@ -96,6 +117,13 @@
 <div id="reels-view" class="view-container active"></div>
 <div id="feed-view" class="view-container"><div class="feed-content" id="feed-posts"></div></div>
 
+<!-- LIGHTBOX POU FOTO -->
+<div id="image-lightbox" onclick="closeImageLightbox()">
+  <span class="lb-close">&times;</span>
+  <img id="lightbox-img" src="">
+</div>
+
+<!-- MODAL KOMANTÈ REELS -->
 <div class="modal-comments" id="comments-modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -109,7 +137,7 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=17193509.78"></script>
+<script src="/js/app.js?v=sound_fix_final"></script>
 <script>
   let allAds = [];
   let allUserPosts = [];
@@ -119,7 +147,6 @@
   fetch('/api/public-settings').then(r => r.json()).then(s => { if (s.brand_avatar) brandAvatar = s.brand_avatar; });
 
   function isLoggedIn() { return !!localStorage.getItem('panik_customer_token'); }
-  function getCustomer() { try { return JSON.parse(localStorage.getItem('panik_customer_data')); } catch(e) { return null; } }
 
   function switchView(view) {
     document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
@@ -171,6 +198,12 @@
     return `
       <div class="reel-slide" id="reel-${ad.id}">
         <video src="${ad.media_url}" class="reel-media" loop muted playsinline autoplay></video>
+        
+        <!-- BOUTON SON AN ISIT LA -->
+        <button class="sound-btn" onclick="toggleSound(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+
         <div class="reel-overlay">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
             <img src="${brandAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #fff; object-fit:cover;">
@@ -203,7 +236,7 @@
         </div>
       `;
     } else {
-      mediaHTML = `<div class="ig-media-container" onclick="openImageLightbox('${ad.media_url}')" style="cursor:zoom-in;">
+      mediaHTML = `<div class="ig-media-container" onclick="openImageLightbox('${ad.media_url}')">
         <img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'">
       </div>`;
     }
@@ -228,128 +261,19 @@
         ` : ''}
         <div class="ig-caption">${ad.caption || ad.title || ''}</div>
         
-        <!-- SEKSYON KOMANTÈ NAN FEED LA -->
         <div id="feed-comments-${ad.id}" style="padding: 0 16px; margin-bottom: 10px; max-height: 100px; overflow-y: auto; font-size:13px; color:#ccc;"></div>
         
-        <!-- BWA POU EKRI KOMANTÈ -->
-        <div class="ig-add-comment" style="display:${isLoggedIn() ? 'flex' : 'none'}; border-top:1px solid #222;">
-          <input type="text" id="feed-input-${ad.id}" placeholder="Add a comment..." style="flex:1; background:transparent; border:none; color:#fff; outline:none;">
-          <button onclick="postFeedComment(${ad.id})" style="background:none; border:none; color:var(--cyan); font-weight:600; cursor:pointer;">Post</button>
+        <div class="ig-add-comment" style="display:${isLoggedIn() ? 'flex' : 'none'};">
+          <input type="text" id="feed-input-${ad.id}" placeholder="Add a comment...">
+          <button onclick="postFeedComment(${ad.id})">Post</button>
         </div>
       </div>
     `;
   }
 
-  
-  function openImageLightbox(url) {
-    const lb = document.getElementById('image-lightbox');
-    document.getElementById('lightbox-img').src = url;
-    lb.style.display = 'flex';
-    document.body.style.overflow = 'hidden'; // Bloke scroll paj la
-  }
-  function closeImageLightbox() {
-    document.getElementById('image-lightbox').style.display = 'none';
-    document.body.style.overflow = 'auto'; // Remete scroll la
-  }
-
-  
-  // CHAJE KOMANTÈ NAN FEED LA
-  async function loadFeedComments(id) {
-    const res = await fetch('/api/ads/' + id + '/comments');
-    const comments = await res.json();
-    const container = document.getElementById('feed-comments-' + id);
-    if (!container) return;
-    
-    if (comments.length === 0) {
-      container.innerHTML = '<span style="color:#666;">No comments yet.</span>';
-      return;
-    }
-    
-    // Montre 3 dènye komantè yo
-    container.innerHTML = comments.slice(0, 3).map(c => `<div style="margin-bottom:5px;"><span style="font-weight:600; color:#fff;">${c.user_name}</span> ${c.comment}</div>`).join('');
-  }
-
-  // VOYE YON KOMANTÈ NAN FEED LA
-  async function postFeedComment(id) {
-    if (!isLoggedIn()) return window.location.href = '/login.html?redirect=/ads.html';
-    const input = document.getElementById('feed-input-' + id);
-    const text = input.value.trim();
-    if (!text) return;
-    
-    try {
-      const res = await fetch('/api/ads/' + id + '/comments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') },
-        body: JSON.stringify({ comment: text })
-      });
-      if (res.ok) {
-        input.value = '';
-        loadFeedComments(id); // Rafrechi komantè yo
-      }
-    } catch (e) { console.error(e); }
-  }
-
   // ==========================================
-  // ANIMASYON KÈ A (Instagram/WhatsApp Style)
+  // TOUT FONKSYON YO
   // ==========================================
-  function triggerHeartAnimation(event) {
-    const container = event.currentTarget.closest('.ig-post, .reel-slide');
-    if (!container) return;
-    
-    // Kreye div pou kè a
-    const heart = document.createElement('div');
-    heart.className = 'heart-anim';
-    heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>';
-    
-    // Mete l kote w klike a
-    const rect = container.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    heart.style.left = x + 'px';
-    heart.style.top = y + 'px';
-    
-    container.style.position = 'relative';
-    container.appendChild(heart);
-    
-    setTimeout(() => heart.remove(), 600);
-  }
-
-  // ==========================================
-  // LIKE FUNCTIONS (Feed & Reels)
-  // ==========================================
-  async function toggleReelLike(id, event) {
-    if (!isLoggedIn()) { window.location.href = '/login.html?redirect=/ads.html'; return; }
-    triggerHeartAnimation(event); // Montre animasyon an
-    
-    const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
-    const data = await res.json();
-    if (data.success) {
-      const btn = document.getElementById('reel-like-btn-' + id);
-      if (data.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
-      document.getElementById('reel-like-count-' + id).textContent = data.likes;
-    }
-  }
-
-  async function toggleFeedLike(id, event) {
-    if (!isLoggedIn()) { window.location.href = '/login.html?redirect=/ads.html'; return; }
-    triggerHeartAnimation(event); // Montre animasyon an
-    
-    const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
-    const data = await res.json();
-    if (data.success) {
-      const btn = document.getElementById('feed-like-btn-' + id);
-      if (data.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
-      
-      // Mete ajou kantite like a nan feed la (voye views yo tou)
-      const ad = allAds.find(a => a.id === id);
-      document.getElementById('feed-likes-' + id).textContent = data.likes + ' likes • ' + (ad ? ad.views : 0) + ' views';
-    }
-  }
-
-  // ==========================================
-  // KONTE VIEWS (IntersectionObserver)
-  // ==========================================
-  
   function toggleSound(btn) {
     const video = btn.parentElement.querySelector('video');
     if (!video) return;
@@ -362,8 +286,75 @@
     }
   }
 
+  function openImageLightbox(url) {
+    document.getElementById('lightbox-img').src = url;
+    document.getElementById('image-lightbox').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeImageLightbox() {
+    document.getElementById('image-lightbox').style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+
+  function triggerHeartAnimation(event) {
+    const container = event.currentTarget.closest('.ig-post, .reel-slide');
+    if (!container) return;
+    const heart = document.createElement('div');
+    heart.className = 'heart-anim';
+    heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>';
+    const rect = container.getBoundingClientRect();
+    heart.style.left = (event.clientX - rect.left) + 'px';
+    heart.style.top = (event.clientY - rect.top) + 'px';
+    container.style.position = 'relative';
+    container.appendChild(heart);
+    setTimeout(() => heart.remove(), 600);
+  }
+
+  async function toggleReelLike(id, event) {
+    if (!isLoggedIn()) { window.location.href = '/login.html?redirect=/ads.html'; return; }
+    triggerHeartAnimation(event);
+    const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
+    const data = await res.json();
+    if (data.success) {
+      const btn = document.getElementById('reel-like-btn-' + id);
+      if (data.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
+      document.getElementById('reel-like-count-' + id).textContent = data.likes;
+    }
+  }
+
+  async function toggleFeedLike(id, event) {
+    if (!isLoggedIn()) { window.location.href = '/login.html?redirect=/ads.html'; return; }
+    triggerHeartAnimation(event);
+    const res = await fetch('/api/ads/' + id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') } });
+    const data = await res.json();
+    if (data.success) {
+      const btn = document.getElementById('feed-like-btn-' + id);
+      if (data.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
+      const ad = allAds.find(a => a.id === id);
+      document.getElementById('feed-likes-' + id).textContent = data.likes + ' likes • ' + (ad ? ad.views : 0) + ' views';
+    }
+  }
+
+  async function loadFeedComments(id) {
+    const res = await fetch('/api/ads/' + id + '/comments');
+    const comments = await res.json();
+    const container = document.getElementById('feed-comments-' + id);
+    if (!container) return;
+    container.innerHTML = comments.length === 0 ? '<span style="color:#666;">No comments yet.</span>' : 
+      comments.slice(0, 3).map(c => `<div style="margin-bottom:5px;"><span style="font-weight:600; color:#fff;">${c.user_name}</span> ${c.comment}</div>`).join('');
+  }
+
+  async function postFeedComment(id) {
+    if (!isLoggedIn()) return window.location.href = '/login.html?redirect=/ads.html';
+    const input = document.getElementById('feed-input-' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    await fetch('/api/ads/' + id + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') }, body: JSON.stringify({ comment: text }) });
+    input.value = '';
+    loadFeedComments(id);
+  }
+
   function setupVideoObserver() {
-    // Reels
     const reelsVideos = document.querySelectorAll('video.reel-media');
     const reelObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -374,51 +365,30 @@
             fetch('/api/ads/' + adId + '/view', { method: 'POST' });
             entry.target.dataset.viewed = 'true';
           }
-        } else {
-          entry.target.pause();
-        }
+        } else { entry.target.pause(); }
       });
     }, { threshold: 0.6 });
     reelsVideos.forEach(v => reelObserver.observe(v));
 
-    // Feed
     const feedVideos = document.querySelectorAll('video.feed-video');
     const feedObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting && document.getElementById('feed-view').classList.contains('active')) {
-          entry.target.play().catch(()=>{});
-        } else {
-          entry.target.pause();
-        }
+        if (entry.isIntersecting && document.getElementById('feed-view').classList.contains('active')) entry.target.play().catch(()=>{});
+        else entry.target.pause();
       });
     }, { threshold: 0.5 });
     feedVideos.forEach(v => feedObserver.observe(v));
   }
 
-  // MODAL KOMANTÈ POU REELS
   async function openReelComments(id) {
     currentReelAdId = id;
     document.getElementById('comments-modal').classList.add('open');
-    if (isLoggedIn()) {
-      document.getElementById('modal-comment-form').style.display = 'block';
-    } else {
-      document.getElementById('modal-comment-form').style.display = 'none';
-    }
-    loadReelComments(id);
-  }
-
-  async function loadReelComments(id) {
+    if (isLoggedIn()) document.getElementById('modal-comment-form').style.display = 'block';
+    else document.getElementById('modal-comment-form').style.display = 'none';
     const res = await fetch('/api/ads/' + id + '/comments');
     const comments = await res.json();
     document.getElementById('modal-comments-list').innerHTML = comments.map(c => `<div class="modal-comment-item"><span>${c.user_name}</span> ${c.comment}</div>`).join('') || '<p style="color:#888;">No comments yet.</p>';
   }
 </script>
-
-<!-- LIGHTBOX POU FOTO -->
-<div id="image-lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index: 10000; align-items:center; justify-content:center; cursor:zoom-out;" onclick="closeImageLightbox()">
-  <span style="position:absolute; top:20px; right:20px; color:#fff; font-size:40px; font-weight:bold;">&times;</span>
-  <img id="lightbox-img" src="" style="max-width:95%; max-height:95vh; object-fit:contain;">
-</div>
-
 </body>
 </html>
