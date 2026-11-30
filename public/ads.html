@@ -39,8 +39,8 @@
   .reel-actions { position: absolute; right: 15px; bottom: 80px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
   .action-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 50px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; cursor: pointer; transition: 0.2s; }
   .action-btn svg { width: 22px; height: 22px; }
-  .action-btn.liked { background: rgba(255, 0, 64, 0.2); border-color: var(--red); color: var(--red); }
-  .action-btn.liked svg { fill: var(--red); stroke: var(--red); }
+  .action-btn.liked { background: rgba(0, 240, 255, 0.2); border-color: #00f0ff; color: #00f0ff; }
+  .action-btn.liked svg { fill: #00f0ff; stroke: #00f0ff; }
 
   /* FEED */
   #feed-view { overflow-y: auto; padding-bottom: 80px; }
@@ -56,7 +56,7 @@
   .ig-actions { padding: 12px 16px 8px; display: flex; gap: 16px; }
   .ig-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 0; }
   .ig-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .ig-btn.liked svg { fill: var(--red); stroke: var(--red); }
+  .ig-btn.liked svg { fill: #00f0ff; stroke: #00f0ff; filter: drop-shadow(0 0 10px rgba(0,240,255,0.8)); }
   
   .ig-likes { padding: 0 16px; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
   .ig-caption { padding: 0 16px; font-size: 14px; margin-bottom: 8px; }
@@ -95,7 +95,7 @@
   </div>
 </div>
 
-<script src="/js/app.js?v=final_views_likes"></script>
+<script src="/js/app.js?v=17193509.78"></script>
 <script>
   let allAds = [];
   let allUserPosts = [];
@@ -149,6 +149,7 @@
     combined.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     
     document.getElementById('feed-posts').innerHTML = combined.map(item => renderFeedPost(item)).join('');
+    combined.forEach(item => { if(item.source === "admin") loadFeedComments(item.id); });
     setupVideoObserver();
   }
 
@@ -164,7 +165,7 @@
           </div>
           <div class="reel-actions">
             <button class="action-btn ${ad.hasLiked ? 'liked' : ''}" id="reel-like-btn-${ad.id}" onclick="toggleReelLike(${ad.id}, event)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
               <span style="font-size:11px;" id="reel-like-count-${ad.id}">${ad.likes || 0}</span>
             </button>
             <button class="action-btn" onclick="openReelComments(${ad.id})">
@@ -188,7 +189,9 @@
         </div>
       `;
     } else {
-      mediaHTML = `<div class="ig-media-container"><img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'"></div>`;
+      mediaHTML = `<div class="ig-media-container" onclick="openImageLightbox('${ad.media_url}')" style="cursor:zoom-in;">
+        <img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'">
+      </div>`;
     }
 
     let userAvatar = isUserPost ? `<div class="ig-avatar" style="display:flex;align-items:center;justify-content:center;background:#333;color:#fff;">${ad.user_name.charAt(0)}</div>` : `<img src="${brandAvatar}" class="ig-avatar">`;
@@ -204,14 +207,72 @@
         ${!isUserPost ? `
           <div class="ig-actions">
             <button class="ig-btn ${ad.hasLiked ? 'liked' : ''}" id="feed-like-btn-${ad.id}" onclick="toggleFeedLike(${ad.id}, event)">
-              <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
             </button>
           </div>
           <div class="ig-likes" id="feed-likes-${ad.id}">${ad.likes || 0} likes • ${ad.views || 0} views</div>
         ` : ''}
         <div class="ig-caption"><span>${userName}</span> ${ad.caption || ad.title || ''}</div>
+        
+        <!-- SEKSYON KOMANTÈ NAN FEED LA -->
+        <div id="feed-comments-${ad.id}" style="padding: 0 16px; margin-bottom: 10px; max-height: 100px; overflow-y: auto; font-size:13px; color:#ccc;"></div>
+        
+        <!-- BWA POU EKRI KOMANTÈ -->
+        <div class="ig-add-comment" style="display:${isLoggedIn() ? 'flex' : 'none'}; border-top:1px solid #222;">
+          <input type="text" id="feed-input-${ad.id}" placeholder="Add a comment..." style="flex:1; background:transparent; border:none; color:#fff; outline:none;">
+          <button onclick="postFeedComment(${ad.id})" style="background:none; border:none; color:var(--cyan); font-weight:600; cursor:pointer;">Post</button>
+        </div>
       </div>
     `;
+  }
+
+  
+  function openImageLightbox(url) {
+    const lb = document.getElementById('image-lightbox');
+    document.getElementById('lightbox-img').src = url;
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden'; // Bloke scroll paj la
+  }
+  function closeImageLightbox() {
+    document.getElementById('image-lightbox').style.display = 'none';
+    document.body.style.overflow = 'auto'; // Remete scroll la
+  }
+
+  
+  // CHAJE KOMANTÈ NAN FEED LA
+  async function loadFeedComments(id) {
+    const res = await fetch('/api/ads/' + id + '/comments');
+    const comments = await res.json();
+    const container = document.getElementById('feed-comments-' + id);
+    if (!container) return;
+    
+    if (comments.length === 0) {
+      container.innerHTML = '<span style="color:#666;">No comments yet.</span>';
+      return;
+    }
+    
+    // Montre 3 dènye komantè yo
+    container.innerHTML = comments.slice(0, 3).map(c => `<div style="margin-bottom:5px;"><span style="font-weight:600; color:#fff;">${c.user_name}</span> ${c.comment}</div>`).join('');
+  }
+
+  // VOYE YON KOMANTÈ NAN FEED LA
+  async function postFeedComment(id) {
+    if (!isLoggedIn()) return window.location.href = '/login.html?redirect=/ads.html';
+    const input = document.getElementById('feed-input-' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    
+    try {
+      const res = await fetch('/api/ads/' + id + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') },
+        body: JSON.stringify({ comment: text })
+      });
+      if (res.ok) {
+        input.value = '';
+        loadFeedComments(id); // Rafrechi komantè yo
+      }
+    } catch (e) { console.error(e); }
   }
 
   // ==========================================
@@ -224,7 +285,7 @@
     // Kreye div pou kè a
     const heart = document.createElement('div');
     heart.className = 'heart-anim';
-    heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+    heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>';
     
     // Mete l kote w klike a
     const rect = container.getBoundingClientRect();
@@ -325,5 +386,12 @@
     document.getElementById('modal-comments-list').innerHTML = comments.map(c => `<div class="modal-comment-item"><span>${c.user_name}</span> ${c.comment}</div>`).join('') || '<p style="color:#888;">No comments yet.</p>';
   }
 </script>
+
+<!-- LIGHTBOX POU FOTO -->
+<div id="image-lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index: 10000; align-items:center; justify-content:center; cursor:zoom-out;" onclick="closeImageLightbox()">
+  <span style="position:absolute; top:20px; right:20px; color:#fff; font-size:40px; font-weight:bold;">&times;</span>
+  <img id="lightbox-img" src="" style="max-width:95%; max-height:95vh; object-fit:contain;">
+</div>
+
 </body>
 </html>
