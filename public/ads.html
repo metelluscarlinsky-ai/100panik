@@ -212,7 +212,7 @@
           </div>
           <div class="ig-likes" id="feed-likes-${ad.id}">${ad.likes || 0} likes • ${ad.views || 0} views</div>
         ` : ''}
-        <div class="ig-caption"><span>${userName}</span> ${ad.caption || ad.title || ''}</div>
+        <div class="ig-caption">${ad.caption || ad.title || ''}</div>
         
         <!-- SEKSYON KOMANTÈ NAN FEED LA -->
         <div id="feed-comments-${ad.id}" style="padding: 0 16px; margin-bottom: 10px; max-height: 100px; overflow-y: auto; font-size:13px; color:#ccc;"></div>
