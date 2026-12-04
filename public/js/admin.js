@@ -68,6 +68,7 @@ function setupNav(selector) {
       if (item.dataset.page === 'products') loadProds();
       if (item.dataset.page === 'ads') loadAds();
       if (item.dataset.page === 'dashboard') loadStats();
+      if (item.dataset.page === 'archives') loadArchives();
       if (item.dataset.page === 'affiliates') loadAffiliates();
       if (item.dataset.page === 'settings') loadSettings();
     };
@@ -392,6 +393,31 @@ function deleteAffiliate(id) {
   if (confirm('Delete this affiliate?')) {
     apiCall('/admin/affiliates/' + id, 'DELETE').then(function() { loadAffiliates(); });
   }
+}
+
+
+// ============ ACHIV ============
+function loadArchives() {
+  apiCall('/admin/archives').then(function(archives) {
+    var list = document.getElementById('archives-list');
+    if (!list) return;
+    if (!archives.length) { list.innerHTML = '<p style="color:#888; text-align:center;">No archives yet.</p>'; return; }
+    
+    var html = '';
+    archives.forEach(function(a) {
+      html += '<div class="product-card" style="flex-direction: column; align-items: stretch;">' +
+        '<div style="display:flex; gap:15px; align-items:center;">' +
+          '<img src="' + a.media_url + '" style="width:60px; height:60px; border-radius:8px; object-fit:cover;">' +
+          '<div style="flex:1;">' +
+            '<h3 style="font-size:16px; margin:0 0 5px 0; color:#fff;">' + (a.ad_title || 'Ad') + '</h3>' +
+            '<p style="font-size:13px; color:#888; margin:0;">Archived by: <b style="color:#00f0ff;">' + a.customer_name + '</b></p>' +
+            '<p style="font-size:11px; color:#666; margin:2px 0 0 0;">' + new Date(a.created_at).toLocaleString() + '</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+  }).catch(function(err) { console.error(err); });
 }
 
 if (token) {

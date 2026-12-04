@@ -459,22 +459,47 @@
     async function openReelComments(id) {
     currentReelAdId = id;
     document.getElementById('comments-modal').classList.add('open');
-    if (isLoggedIn()) document.getElementById('modal-comment-form').style.display = 'block';
-    else document.getElementById('modal-comment-form').style.display = 'none';
     
+    // Montre oswa kache fòm komantè a selon si w konekte
+    if (isLoggedIn()) {
+      document.getElementById('modal-comment-form').style.display = 'block';
+      const input = document.getElementById('modal-comment-input');
+      input.onkeypress = async function(e) {
+        if (e.key === 'Enter') {
+          const text = this.value.trim();
+          if (!text) return;
+          await fetch('/api/ads/' + id + '/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') },
+            body: JSON.stringify({ comment: text })
+          });
+          this.value = '';
+          openReelComments(id); // Rafrechi komantè yo
+        }
+      };
+    } else {
+      document.getElementById('modal-comment-form').style.display = 'none';
+    }
+
     const res = await fetch('/api/ads/' + id + '/comments');
     const comments = await res.json();
     const list = document.getElementById('modal-comments-list');
     
     if (comments.length === 0) {
-      list.innerHTML = '<p style="color:#888;">No comments yet.</p>';
+      list.innerHTML = '<p style="color:#888; text-align:center; margin-top:20px;">No comments yet.</p>';
       return;
     }
-    
+
     list.innerHTML = comments.map(c => {
-      let delBtn = (currentUser && c.customer_id === currentUser.id) ? `<button class="delete-comment-btn" onclick="deleteComment(${c.id}, 'reel', ${id})">&times;</button>` : '';
-      return `<div class="modal-comment-item" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><span>${c.user_name}</span> ${c.comment}</div>
+      // Sèl moun ki fè komantè a ki ka wè bouton efase a
+      let delBtn = (currentUser && c.customer_id === currentUser.id) ? 
+        `<button class="delete-comment-btn" onclick="deleteComment(${c.id}, 'reel', ${id})" style="background:none; border:none; color:#ff0040; font-size:18px; cursor:pointer; font-weight:bold; padding:0 5px;">&times;</button>` : '';
+      
+      return `<div class="modal-comment-item" style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 1px solid #222; padding: 10px 0;">
+        <div style="flex:1;">
+          <span style="font-weight:600; color:#00f0ff; font-size:13px; display:block; margin-bottom:3px;">${c.user_name}</span> 
+          <span style="color:#ccc; font-size:14px;">${c.comment}</span>
+        </div>
         ${delBtn}
       </div>`;
     }).join('');

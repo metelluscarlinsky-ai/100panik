@@ -179,4 +179,18 @@ router.post('/change-password', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ============ ARCHIVES (ISTWA ACHIV) ============
+router.get('/archives', async (req, res) => {
+  try {
+    const rows = await db.all(`
+      SELECT a.id, a.created_at, ad.title as ad_title, ad.media_url, c.full_name as customer_name, c.email
+      FROM ad_archives a
+      JOIN ads ad ON a.ad_id = ad.id
+      JOIN customers c ON a.customer_id = c.id
+      ORDER BY a.created_at DESC
+    `);
+    res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 module.exports = router;
