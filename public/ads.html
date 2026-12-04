@@ -110,6 +110,11 @@
     background: none; border: none; color: #ff0040; cursor: pointer; font-size: 16px; padding: 0 5px; font-weight: bold;
   }
 
+
+  .action-btn.archived { color: #ffd700; border-color: #ffd700; background: rgba(255, 215, 0, 0.1); }
+  .action-btn.archived svg { fill: #ffd700; stroke: #ffd700; }
+  .ig-btn.archived svg { fill: #ffd700; stroke: #ffd700; }
+
 </style>
 </head>
 <body>
@@ -225,6 +230,9 @@
             <button class="action-btn" onclick="openReelComments(${ad.id})">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
             </button>
+            <button class="action-btn ${ad.hasArchived ? 'archived' : ''}" id="reel-archive-btn-${ad.id}" onclick="toggleArchive(${ad.id}, event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -262,6 +270,9 @@
           <div class="ig-actions">
             <button class="ig-btn ${ad.hasLiked ? 'liked' : ''}" id="feed-like-btn-${ad.id}" onclick="toggleFeedLike(${ad.id}, event)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9z"/></svg>
+            </button>
+            <button class="ig-btn ${ad.hasArchived ? 'archived' : ''}" id="feed-archive-btn-${ad.id}" onclick="toggleArchive(${ad.id}, event)" style="margin-left: 10px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
             </button>
           </div>
           <div class="ig-likes" id="feed-likes-${ad.id}">${ad.likes || 0} likes • ${ad.views || 0} views</div>
@@ -386,6 +397,35 @@
         else if (context === 'reel') openReelComments(adId);
       } else {
         alert('Failed to delete comment');
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  
+  async function toggleArchive(id, event) {
+    if (!isLoggedIn()) { window.location.href = '/login.html?redirect=/ads.html'; return; }
+    
+    try {
+      const res = await fetch('/api/ads/' + id + '/archive', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('panik_customer_token') }
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        const ad = allAds.find(a => a.id === id);
+        if (ad) ad.hasArchived = data.archived;
+        
+        const reelBtn = document.getElementById('reel-archive-btn-' + id);
+        const feedBtn = document.getElementById('feed-archive-btn-' + id);
+        
+        if (data.archived) {
+          if (reelBtn) reelBtn.classList.add('archived');
+          if (feedBtn) feedBtn.classList.add('archived');
+        } else {
+          if (reelBtn) reelBtn.classList.remove('archived');
+          if (feedBtn) feedBtn.classList.remove('archived');
+        }
       }
     } catch (e) { console.error(e); }
   }

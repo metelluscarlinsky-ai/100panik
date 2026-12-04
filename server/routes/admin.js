@@ -90,7 +90,8 @@ router.get('/ads', async (req, res) => {
     const ads = await db.all(`
       SELECT a.*,
       (SELECT COUNT(*)::int FROM ad_likes WHERE ad_id = a.id) as like_count,
-      (SELECT COUNT(*)::int FROM ad_comments WHERE ad_id = a.id) as comment_count
+      (SELECT COUNT(*)::int FROM ad_comments WHERE ad_id = a.id) as comment_count,
+      (SELECT COUNT(*)::int FROM ad_archives WHERE ad_id = a.id) as archive_count
       FROM ads a ORDER BY a.created_at DESC
     `);
     res.json(ads);

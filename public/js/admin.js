@@ -291,6 +291,10 @@ function loadAds() {
             '<div style="color:#00ff88; font-weight:bold; font-size:18px;">' + (a.comment_count || 0) + '</div>' +
             '<div style="color:#888; font-size:11px;">Comments</div>' +
           '</div>' +
+          '<div style="text-align:center;">' +
+            '<div style="color:#ffd700; font-weight:bold; font-size:18px;">' + (a.archive_count || 0) + '</div>' +
+            '<div style="color:#888; font-size:11px;">Archives</div>' +
+          '</div>' +
         '</div>' +
         
         '<button class="btn btn-danger" onclick="deleteAd(' + a.id + ')" style="width:100%;">Delete</button>' +

@@ -8,9 +8,25 @@ const SECRET = (process.env.JWT_SECRET || 'dev_secret_panik') + '_customer';
 // Jwenn tout piblisite yo
 router.get('/', async (req, res) => {
   try {
+    let customerId = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const decoded = jwt.verify(authHeader.split(' ')[1], SECRET);
+        customerId = decoded.id;
+      } catch (err) {}
+    }
+    
     const rows = await db.all('SELECT * FROM ads WHERE active = 1 ORDER BY sort_order ASC');
-    res.json(rows);
+    let archivedIds = [];
+    if (customerId) {
+      const archives = await db.all('SELECT ad_id FROM ad_archives WHERE customer_id = $1', [customerId]);
+      archivedIds = archives.map(a => a.ad_id);
+    }
+    
+    res.json(rows.map(ad => ({ ...ad, hasArchived: archivedIds.includes(ad.id) })));
   } catch (e) { res.status(500).json({ error: e.message }); }
+}); }
 });
 
 // Jwenn yon sèl piblisite (ak verifye si kliyan an te like l deja)
@@ -86,4 +102,20 @@ router.delete('/comments/:commentId', requireCustomer, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+
+// ARCHIVE (TOGGLE)
+router.post('/:id/archive', requireCustomer, async (req, res) => {
+  try {
+    const existing = await db.get('SELECT id FROM ad_archives WHERE ad_id = $1 AND customer_id = $2', [req.params.id, req.customer.id]);
+    if (existing) {
+      await db.run('DELETE FROM ad_archives WHERE id = $1', [existing.id]);
+      res.json({ success: true, archived: false });
+    } else {
+      await db.run('INSERT INTO ad_archives (ad_id, customer_id) VALUES ($1, $2)', [req.params.id, req.customer.id]);
+      res.json({ success: true, archived: true });
+    }
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 module.exports = router;
+
