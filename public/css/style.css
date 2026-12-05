@@ -1261,3 +1261,17 @@ body .footer a:hover {
   color: #FFFFFF !important; 
   text-shadow: 0 0 15px rgba(255, 215, 0, 0.8) !important;
 }
+
+/* ==========================================
+   KOULÈ VÈT (GREEN ACCENTS)
+========================================== */
+.price-current, 
+.product-price .price-current,
+body .price-current {
+  color: #00ff88 !important;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.4) !important;
+}
+
+/* Pou panye a */
+.cart-green-text { color: #00ff88 !important; }
+.cart-green-bg { background: #00ff88 !important; color: #000 !important; }

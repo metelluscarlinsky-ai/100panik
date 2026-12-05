@@ -71,7 +71,7 @@ function renderCartPage() {
     container.innerHTML = '<div class="card text-center" style="padding:60px 20px; background:#141414; border-radius:16px; border:1px solid #222;">' +
       '<h3 style="color:#fff;">Your cart is empty</h3>' +
       '<p style="color:#888; margin:12px 0 24px;">Add some items to get started.</p>' +
-      '<a href="/collection.html" class="btn btn-primary" style="background:#00f0ff; color:#000; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:600;">Browse Collection</a></div>';
+      '<a href="/collection.html" class="btn btn-primary" style="background:#00ff88; color:#000; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:600;">Browse Collection</a></div>';
     if (summaryEl) summaryEl.style.display = 'none';
     return;
   }
@@ -96,7 +96,7 @@ function renderCartPage() {
         '</div>' +
       '</div>' +
       '<div style="text-align:right;">' +
-        '<div style="font-weight:700; color:#00f0ff; font-size:16px;">' + P.formatPrice(item.price * item.quantity) + '</div>' +
+        '<div style="font-weight:700; color:#00ff88; font-size:16px;">' + P.formatPrice(item.price * item.quantity) + '</div>' +
         '<div style="color:#888; font-size:11px;">' + P.formatPrice(item.price) + ' each</div>' +
       '</div></div>';
   });
@@ -112,8 +112,8 @@ function renderCartPage() {
       '<div style="display:flex; justify-content:space-between; margin-bottom:10px; color:#888;">' +
         '<span>Shipping</span><span>Calculated at checkout</span></div>' +
       '<div style="border-top:1px solid #333; margin:16px 0; padding-top:16px; display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#fff;">' +
-        '<span>Total</span><span style="color:#00f0ff;">' + P.formatPrice(sub) + '</span></div>' +
-      '<a href="/checkout.html" style="display:block; text-align:center; background:#00f0ff; color:#000; text-decoration:none; padding:14px; border-radius:8px; font-weight:700; margin-top:16px;">Proceed to Checkout</a></div>';
+        '<span>Total</span><span style="color:#00ff88;">' + P.formatPrice(sub) + '</span></div>' +
+      '<a href="/checkout.html" style="display:block; text-align:center; background:#00ff88; color:#000; text-decoration:none; padding:14px; border-radius:8px; font-weight:700; margin-top:16px;">Proceed to Checkout</a></div>';
   }
 }
 
