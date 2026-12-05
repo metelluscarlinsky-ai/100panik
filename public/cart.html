@@ -1,51 +1,43 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="100PANIK">
 <link rel="manifest" href="/manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=1795487252">
-<title>Cart — 100PANIK</title>
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/icons/icon-180.png?v=1791991632">
-  <link rel="apple-touch-icon" sizes="152x152" href="/images/icons/icon-152.png?v=1791991632">
-  <link rel="apple-touch-icon" sizes="167x167" href="/images/icons/icon-167.png?v=1791991632">
+<link rel="apple-touch-icon" href="/images/icons/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=cart_fix">
+<title>Cart - 100PANIK</title>
+<style>
+  body { background: #0a0a0a; color: #fff; }
+  .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+  @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
+
 <div id="header-mount"></div>
 
-<main class="section">
-  <h1 style="margin-bottom:32px;">Cart</h1>
-
-  <div style="display:grid;grid-template-columns:1fr 380px;gap:32px;" id="cart-layout">
-    <div id="cart-content"></div>
-    <div id="cart-summary" style="display:none;"></div>
+<main>
+  <h1 style="font-size: 32px; font-weight: 700; text-align: center; margin-top: 40px; color: #fff;">Your Cart</h1>
+  
+  <div class="cart-layout">
+    <div id="cart-content">
+      <!-- Panye a ap chaje isit la -->
+      <p style="color:#888; text-align:center; padding: 40px;">Loading cart...</p>
+    </div>
+    <div id="cart-summary" style="display:none;">
+      <!-- Rezime a ap chaje isit la -->
+    </div>
   </div>
 </main>
 
 <div id="footer-mount"></div>
 
 <script src="/js/customer.js"></script>
-<script src="/js/app-v2.js?v=6be6"></script>
-<script src="/js/cart.js"></script>
+<script src="/js/app.js?v=cart_fix"></script>
+<script src="/js/cart.js?v=cart_fix"></script>
 <script src="/js/pwa.js" defer></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  function adjustLayout() {
-    const layout = document.getElementById('cart-layout');
-    if (!layout) return;
-    layout.style.gridTemplateColumns = window.innerWidth < 900 ? '1fr' : '1fr 380px';
-  }
-  adjustLayout();
-  window.addEventListener('resize', adjustLayout);
-});
-</script>
-<script src="/js/install-pwa.js" defer></script>
 </body>
 </html>

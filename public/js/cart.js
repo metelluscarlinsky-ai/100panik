@@ -1,4 +1,4 @@
-// 100PANIK - Panier
+// 100PANIK - Panier (Cart) Logic
 (function() {
 'use strict';
 
@@ -10,23 +10,6 @@ function getPanik() {
   return window.Panik;
 }
 
-// ATANN PANIK PRET
-function whenReady(cb) {
-  if (window.Panik) return cb();
-  var tries = 0;
-  var t = setInterval(function() {
-    tries++;
-    if (window.Panik) {
-      clearInterval(t);
-      cb();
-    } else if (tries > 50) {
-      clearInterval(t);
-      console.error('Panik pa janm chaje');
-    }
-  }, 50);
-}
-
-// AJOUTE NAN PANYE
 function addToCart(product, quantity, size, color) {
   var P = getPanik();
   if (!P) return;
@@ -52,7 +35,7 @@ function addToCart(product, quantity, size, color) {
     });
   }
   P.saveCart();
-  P.toast('Ajoute nan panye: ' + product.name, 'success');
+  P.toast('Added to cart: ' + product.name, 'success');
 }
 
 function removeFromCart(key) {
@@ -77,7 +60,6 @@ function cartSubtotal() {
   return P.Store.cart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
 }
 
-// AFICHE PAJ PANYE
 function renderCartPage() {
   var P = getPanik();
   if (!P) return;
@@ -86,81 +68,74 @@ function renderCartPage() {
   if (!container) return;
 
   if (P.Store.cart.length === 0) {
-    container.innerHTML = '<div class="card text-center" style="padding:60px 20px;">' +
-      '<h3>Panye ou vid</h3>' +
-      '<p class="text-muted" style="margin:12px 0 24px;">Ajoute kek bagay pou komanse.</p>' +
-      '<a href="/collection.html" class="btn btn-primary">We Koleksyon</a></div>';
+    container.innerHTML = '<div class="card text-center" style="padding:60px 20px; background:#141414; border-radius:16px; border:1px solid #222;">' +
+      '<h3 style="color:#fff;">Your cart is empty</h3>' +
+      '<p style="color:#888; margin:12px 0 24px;">Add some items to get started.</p>' +
+      '<a href="/collection.html" class="btn btn-primary" style="background:#00f0ff; color:#000; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:600;">Browse Collection</a></div>';
     if (summaryEl) summaryEl.style.display = 'none';
     return;
   }
 
-  container.innerHTML = P.Store.cart.map(function(item) {
-    return '<div class="cart-item" data-key="' + P.escapeHTML(item.key) + '">' +
-      '<div class="cart-item-image">' +
-        '<img src="' + (item.image || '/images/placeholder.jpg') + '" alt="' + P.escapeHTML(item.name) + '" loading="lazy">' +
+  var html = '';
+  P.Store.cart.forEach(function(item) {
+    html += '<div class="cart-item" style="display:flex; gap:16px; align-items:center; background:#141414; border:1px solid #222; border-radius:12px; padding:16px; margin-bottom:12px;">' +
+      '<div style="width:80px; height:80px; border-radius:8px; overflow:hidden; background:#000; flex-shrink:0;">' +
+        '<img src="' + (item.image || '/images/placeholder.jpg') + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.src=\'https://via.placeholder.com/80/141414/666?text=No+Img\'">' +
       '</div>' +
-      '<div>' +
-        '<div style="font-weight:600;font-size:14px;margin-bottom:6px;">' + P.escapeHTML(item.name) + '</div>' +
-        '<div class="text-muted" style="font-size:12px;margin-bottom:8px;">' +
-          (item.size ? 'Gwose: ' + P.escapeHTML(item.size) + ' - ' : '') +
-          (item.color ? 'Koule: ' + P.escapeHTML(item.color) : '') +
+      '<div style="flex:1;">' +
+        '<div style="font-weight:600; color:#fff; font-size:16px; margin-bottom:4px;">' + P.escapeHTML(item.name) + '</div>' +
+        '<div style="color:#888; font-size:12px; margin-bottom:8px;">' +
+          (item.size ? 'Size: ' + P.escapeHTML(item.size) + ' | ' : '') +
+          (item.color ? 'Color: ' + P.escapeHTML(item.color) : '') +
         '</div>' +
-        '<div style="display:flex;align-items:center;gap:12px;">' +
-          '<div class="qty-selector">' +
-            '<button data-act="minus" aria-label="Diminye">-</button>' +
-            '<span>' + item.quantity + '</span>' +
-            '<button data-act="plus" aria-label="Ogmante">+</button>' +
-          '</div>' +
-          '<button class="btn btn-sm" data-act="remove" style="color:var(--danger);">Efase</button>' +
+        '<div style="display:flex; align-items:center; gap:12px;">' +
+          '<button onclick="window.PanikCart.updateQty(\'' + item.key + '\', -1); window.PanikCart.renderCartPage();" style="width:30px; height:30px; border-radius:6px; background:#222; border:1px solid #333; color:#fff; cursor:pointer;">-</button>' +
+          '<span style="color:#fff; font-weight:600;">' + item.quantity + '</span>' +
+          '<button onclick="window.PanikCart.updateQty(\'' + item.key + '\', 1); window.PanikCart.renderCartPage();" style="width:30px; height:30px; border-radius:6px; background:#222; border:1px solid #333; color:#fff; cursor:pointer;">+</button>' +
+          '<button onclick="window.PanikCart.removeFromCart(\'' + item.key + '\'); window.PanikCart.renderCartPage();" style="margin-left:10px; background:none; border:none; color:#ff0040; cursor:pointer; font-size:13px;">Remove</button>' +
         '</div>' +
       '</div>' +
       '<div style="text-align:right;">' +
-        '<div style="font-weight:700;color:var(--neon);">' + P.formatPrice(item.price * item.quantity) + '</div>' +
-        '<div class="text-muted" style="font-size:12px;">' + P.formatPrice(item.price) + ' / inite</div>' +
+        '<div style="font-weight:700; color:#00f0ff; font-size:16px;">' + P.formatPrice(item.price * item.quantity) + '</div>' +
+        '<div style="color:#888; font-size:11px;">' + P.formatPrice(item.price) + ' each</div>' +
       '</div></div>';
-  }).join('');
-
-  container.querySelectorAll('.cart-item').forEach(function(el) {
-    var key = el.dataset.key;
-    el.querySelectorAll('[data-act]').forEach(function(btn) {
-      btn.onclick = function() {
-        var act = btn.dataset.act;
-        if (act === 'plus') updateQty(key, 1);
-        else if (act === 'minus') updateQty(key, -1);
-        else if (act === 'remove') removeFromCart(key);
-        renderCartPage();
-      };
-    });
   });
+  container.innerHTML = html;
 
   if (summaryEl) {
     var sub = cartSubtotal();
     summaryEl.style.display = 'block';
-    summaryEl.innerHTML = '<div class="card">' +
-      '<h3 style="margin-bottom:20px;">Rezime</h3>' +
-      '<div style="display:flex;justify-content:space-between;margin-bottom:10px;">' +
-        '<span class="text-muted">Sou-total</span><span>' + P.formatPrice(sub) + '</span></div>' +
-      '<div style="display:flex;justify-content:space-between;margin-bottom:10px;">' +
-        '<span class="text-muted">Livrezon</span><span class="text-muted">Kalkile nan checkout</span></div>' +
-      '<div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;display:flex;justify-content:space-between;font-weight:700;font-size:18px;">' +
-        '<span>Total</span><span style="color:var(--neon);">' + P.formatPrice(sub) + '</span></div>' +
-      '<a href="/checkout.html" class="btn btn-primary btn-full" style="margin-top:16px;">Pase Komand</a></div>';
+    summaryEl.innerHTML = '<div class="card" style="background:#141414; padding:24px; border-radius:16px; border:1px solid #222; position:sticky; top:100px;">' +
+      '<h3 style="margin-bottom:20px; color:#fff;">Order Summary</h3>' +
+      '<div style="display:flex; justify-content:space-between; margin-bottom:10px; color:#888;">' +
+        '<span>Subtotal</span><span>' + P.formatPrice(sub) + '</span></div>' +
+      '<div style="display:flex; justify-content:space-between; margin-bottom:10px; color:#888;">' +
+        '<span>Shipping</span><span>Calculated at checkout</span></div>' +
+      '<div style="border-top:1px solid #333; margin:16px 0; padding-top:16px; display:flex; justify-content:space-between; font-weight:700; font-size:18px; color:#fff;">' +
+        '<span>Total</span><span style="color:#00f0ff;">' + P.formatPrice(sub) + '</span></div>' +
+      '<a href="/checkout.html" style="display:block; text-align:center; background:#00f0ff; color:#000; text-decoration:none; padding:14px; border-radius:8px; font-weight:700; margin-top:16px;">Proceed to Checkout</a></div>';
   }
 }
 
-// EKSPOTE
 window.PanikCart = {
   addToCart: addToCart,
   removeFromCart: removeFromCart,
+  updateQty: updateQty,
   cartSubtotal: cartSubtotal,
   renderCartPage: renderCartPage
 };
 
-// INIT
 document.addEventListener('DOMContentLoaded', function() {
-  whenReady(function() {
+  if (window.Panik) {
     if (document.getElementById('cart-content')) renderCartPage();
-  });
+  } else {
+    var tries = 0;
+    var interval = setInterval(function() {
+      tries++;
+      if (window.Panik) { clearInterval(interval); if (document.getElementById('cart-content')) renderCartPage(); }
+      else if (tries > 50) clearInterval(interval);
+    }, 100);
+  }
 });
 
 })();
