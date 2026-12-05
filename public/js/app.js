@@ -73,7 +73,7 @@ function renderFooter() {
       <div class="footer-grid">
         <div>
           <div class="logo" style="margin-bottom:16px;"><span class="logo-dot"></span>100PANIK</div>
-          <p style="color: #fff; font-size: 15px; font-weight: 500; margin: 0;">Don't freak out.</p>
+          <p style="color: #FFD700 !important; font-size: 15px; font-weight: 700; margin: 0; text-shadow: 0 0 10px rgba(255,215,0,0.6);">Don't freak out.</p>
         </div>
         <div>
           <h4>SHOP</h4>
