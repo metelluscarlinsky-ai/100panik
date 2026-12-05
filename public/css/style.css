@@ -1246,3 +1246,18 @@ body .custom-hero-box,
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+/* ==========================================
+   FÒSE TOUT TÈKS NAN FOOTER A VIN AN LÒ (GOLD)
+========================================== */
+body .footer,
+body .footer * {
+  color: #FFD700 !important;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4) !important;
+}
+
+/* Yon ti efè klere lè w pase sourit sou lyen yo */
+body .footer a:hover {
+  color: #FFFFFF !important; 
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8) !important;
+}
