@@ -101,14 +101,11 @@ function renderFooter() {
 }
 
 function productCardHTML(p) {
-  let img = (p.images && p.images.length > 0) ? p.images[0] : '';
-  
-  // Si imaj la se yon string ki gen kwochè (erè baz done)
+  let img = p.images;
+  if (Array.isArray(img)) { img = img[0]; }
   if (typeof img === 'string' && img.startsWith('[')) {
     try { const arr = JSON.parse(img); img = arr[0]; } catch(e) {}
   }
-  
-  // Foto ranplasan si pa gen foto oswa si li kase
   const finalImg = img ? img : 'https://via.placeholder.com/400x600/141414/666666?text=No+Image';
   const onSale = p.compare_price > p.price;
 
@@ -121,15 +118,13 @@ function productCardHTML(p) {
           ${onSale ? '<span class="product-badge sale" style="left:auto;right:12px;">SALE</span>' : ''}
         </div>
         <div class="product-info" style="padding: 15px 15px 0 15px;">
-          <h3 class="product-name">${escapeHTML(p.name)}</h3>
+          <h3 class="product-name" style="color:#fff;">${escapeHTML(p.name)}</h3>
           <div class="product-price">
             <span class="price-current">${formatPrice(p.price)}</span>
             ${onSale ? `<span class="price-old">${formatPrice(p.compare_price)}</span>` : ''}
           </div>
         </div>
       </a>
-      
-      <!-- BOUTON ACHTE A -->
       <div style="padding: 10px 15px 15px 15px;">
         <button onclick="addToCartBySlug('${p.slug}')" class="btn btn-primary btn-sm btn-full" style="width:100%; padding: 12px; font-size: 13px; border-radius:8px; display:flex; justify-content:center; align-items:center; gap:8px;">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
@@ -140,14 +135,13 @@ function productCardHTML(p) {
   `;
 }
 
-// Fonksyon pou ajoute nan panier a lè w klike sou bouton an
 window.addToCartBySlug = async function(slug) {
   try {
     const p = await api('/api/products/' + encodeURIComponent(slug));
     if (window.PanikCart && window.PanikCart.addToCart) {
       window.PanikCart.addToCart(p, 1, 'M', 'Default');
     } else {
-      toast('Panier pa chaje', 'error');
+      toast('Cart not loaded', 'error');
     }
   } catch (e) {
     toast(e.message, 'error');
