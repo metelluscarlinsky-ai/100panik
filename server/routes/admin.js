@@ -96,7 +96,6 @@ router.get('/ads', async (req, res) => {
     `);
     res.json(ads);
   } catch (e) { res.status(500).json({ error: e.message }); }
-}); }
 });
 
 router.post('/ads', async (req, res) => {
@@ -114,6 +113,19 @@ router.post('/ads', async (req, res) => {
 router.delete('/ads/:id', async (req, res) => {
   try { await db.run('DELETE FROM ads WHERE id = $1', [req.params.id]); res.json({ success: true }); } 
   catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.get('/archives', async (req, res) => {
+  try {
+    const rows = await db.all(`
+      SELECT a.id, a.created_at, ad.title as ad_title, ad.media_url, c.full_name as customer_name, c.email
+      FROM ad_archives a
+      JOIN ads ad ON a.ad_id = ad.id
+      JOIN customers c ON a.customer_id = c.id
+      ORDER BY a.created_at DESC
+    `);
+    res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 router.get('/affiliates', async (req, res) => {
@@ -177,20 +189,6 @@ router.post('/change-password', async (req, res) => {
     const hash = bcrypt.hashSync(b.next, 10);
     await db.run('UPDATE users SET password = $1 WHERE id = $2', [hash, req.user.id]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-// ============ ARCHIVES (ISTWA ACHIV) ============
-router.get('/archives', async (req, res) => {
-  try {
-    const rows = await db.all(`
-      SELECT a.id, a.created_at, ad.title as ad_title, ad.media_url, c.full_name as customer_name, c.email
-      FROM ad_archives a
-      JOIN ads ad ON a.ad_id = ad.id
-      JOIN customers c ON a.customer_id = c.id
-      ORDER BY a.created_at DESC
-    `);
-    res.json(rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
