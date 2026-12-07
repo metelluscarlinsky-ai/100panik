@@ -1276,3 +1276,24 @@ body .footer a:hover {
   color: #FFD700 !important; /* Lò klere nèt lè w klike */
   text-shadow: 0 0 15px rgba(255, 215, 0, 0.8) !important;
 }
+
+/* ==========================================
+   FOOTER: MELANJ LÒ AK MARON (VINTAGE GOLD FONSE)
+========================================== */
+body .footer,
+body .footer * {
+  color: #B8860B !important; /* Koulè Lò Fonse / Maron */
+  text-shadow: 0 0 5px rgba(184, 134, 11, 0.3) !important;
+}
+
+/* Tit yo (SHOP, CUSTOMERS, CONTACT) */
+body .footer h4 {
+  color: #D4AF37 !important; /* Yon ti jan pi klere pou tit yo */
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.4) !important;
+}
+
+/* Lè w pase sourit sou lyen yo */
+body .footer a:hover {
+  color: #FFD700 !important; 
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.7) !important;
+}
