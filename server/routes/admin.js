@@ -96,6 +96,7 @@ router.get('/ads', async (req, res) => {
     `);
     res.json(ads);
   } catch (e) { res.status(500).json({ error: e.message }); }
+}); }
 });
 
 router.post('/ads', async (req, res) => {
