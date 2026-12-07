@@ -1297,3 +1297,37 @@ body .footer a:hover {
   color: #FFD700 !important; 
   text-shadow: 0 0 12px rgba(255, 215, 0, 0.7) !important;
 }
+
+/* ==========================================
+   FOOTER: MELANJ LÒ AK MARON
+========================================== */
+body .footer,
+body .footer p,
+body .footer a,
+body .footer .footer-bottom {
+  color: #B8860B !important; /* Lò Fonse / Maron */
+  text-shadow: 0 0 5px rgba(184, 134, 11, 0.2) !important;
+}
+
+/* Tit yo (SHOP, CUSTOMERS, CONTACT) */
+body .footer h4 {
+  color: #D4AF37 !important; /* Yon ti jan pi klere pou tit yo */
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.3) !important;
+}
+
+/* Lè w pase sourit sou lyen yo */
+body .footer a:hover {
+  color: #FFD700 !important; 
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.6) !important;
+}
+
+/* KITE LOGO 100PANIK LAN AN BLE (CYAN) */
+body .footer .logo,
+body .footer .logo * {
+  color: #00f0ff !important; 
+  background: linear-gradient(135deg, #00f0ff, #0080ff) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
