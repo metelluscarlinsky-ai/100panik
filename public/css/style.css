@@ -1247,31 +1247,32 @@ body .custom-hero-box,
   padding: 0 !important;
 }
 
-/* ==========================================
-   FÒSE TOUT TÈKS NAN FOOTER A VIN AN LÒ (GOLD)
-========================================== */
-body .footer,
-body .footer * {
-  color: #FFD700 !important;
-  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4) !important;
-}
-
 /* Yon ti efè klere lè w pase sourit sou lyen yo */
 body .footer a:hover {
   color: #FFFFFF !important; 
   text-shadow: 0 0 15px rgba(255, 215, 0, 0.8) !important;
 }
 
-/* ==========================================
-   KOULÈ VÈT (GREEN ACCENTS)
-========================================== */
-.price-current, 
-.product-price .price-current,
-body .price-current {
-  color: #00ff88 !important;
-  text-shadow: 0 0 8px rgba(0, 255, 136, 0.4) !important;
-}
-
 /* Pou panye a */
 .cart-green-text { color: #00ff88 !important; }
 .cart-green-bg { background: #00ff88 !important; color: #000 !important; }
+
+/* ==========================================
+   FOOTER: MELANJ LÒ AK MARON (VINTAGE GOLD)
+========================================== */
+body .footer,
+body .footer * {
+  color: #C5A059 !important; /* Koulè Lò/Maron */
+  text-shadow: 0 0 8px rgba(197, 160, 89, 0.3) !important;
+}
+
+/* Tit yo (SHOP, CUSTOMERS, CONTACT) ka yon ti jan pi fonse */
+body .footer h4 {
+  color: #D4AF37 !important; /* Lò klere pou tit yo */
+}
+
+/* Lè w pase sourit sou lyen yo */
+body .footer a:hover {
+  color: #FFD700 !important; /* Lò klere nèt lè w klike */
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8) !important;
+}
