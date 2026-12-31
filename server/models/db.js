@@ -168,6 +168,7 @@ async function migrate() {
     `CREATE TABLE IF NOT EXISTS affiliates (id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL,
        code TEXT UNIQUE NOT NULL, status TEXT DEFAULT 'active', total_sales INTEGER DEFAULT 0,
        total_earnings REAL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW())`,
+    "ALTER TABLE ads ADD COLUMN IF NOT EXISTS position TEXT DEFAULT 'home_footer'",
     'ALTER TABLE ads ADD COLUMN IF NOT EXISTS likes INTEGER DEFAULT 0',
     'ALTER TABLE ads ADD COLUMN IF NOT EXISTS views INTEGER DEFAULT 0',
     'ALTER TABLE orders ADD COLUMN IF NOT EXISTS affiliate_code TEXT',

@@ -1,6 +1,6 @@
 // 100PANIK - Service Worker
 // Cache First (assets) + Network First (API)
-var VERSION = 'panik-v2026123101';
+var VERSION = 'panik-v2026123102';
 var STATIC_CACHE = VERSION + '-static';
 var DYNAMIC_CACHE = VERSION + '-dynamic';
 var IMAGE_CACHE = VERSION + '-images';

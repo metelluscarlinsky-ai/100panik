@@ -240,7 +240,13 @@ function uploadImg(input, targetId) {
     .then(function() { uploading = false; });
 }
 
-// ============ NOUVO PIB ============
+// ============ NOUVO PIB / STORY ============
+function newAd(position) {
+  document.getElementById('form-ad').reset();
+  document.getElementById('a-position').value = position;
+  openModal('modal-ad');
+}
+
 document.getElementById('form-ad').addEventListener('submit', function(e) {
   e.preventDefault();
   var file = document.getElementById('a-file').files[0];
@@ -256,13 +262,14 @@ document.getElementById('form-ad').addEventListener('submit', function(e) {
         title: document.getElementById('a-title').value.trim(),
         link_url: document.getElementById('a-link').value.trim(),
         type: isVideo ? 'video' : 'image',
-        media_url: url
+        media_url: url,
+        position: document.getElementById('a-position').value
       });
     })
     .then(function() {
       form.reset();
       closeModal('modal-ad');
-      showToast('Ad published!');
+      showToast('Published!');
       loadAds();
     })
     .catch(function(err) { alert(err.message); })
@@ -398,7 +405,7 @@ function loadAds() {
       
       html += '<div class="product-card" style="flex-direction: column; align-items: stretch; padding: 15px;">' +
         '<div style="margin-bottom: 15px;">' + media + '</div>' +
-        '<h3 style="font-size:16px; margin-bottom:15px; color:#fff;">' + esc(a.title || 'Ad') + '</h3>' +
+        '<h3 style="font-size:16px; margin-bottom:15px; color:#fff;">' + esc(a.title || 'Ad') + (a.position === 'story' ? ' · Story' : '') + '</h3>' +
         
         '<div style="display:flex; justify-content:space-around; background:#0a0a0a; padding:12px; border-radius:10px; border:1px solid #222; margin-bottom:15px;">' +
           '<div style="text-align:center;">' +

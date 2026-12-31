@@ -110,8 +110,8 @@ router.post('/ads', async (req, res) => {
     const link = String(b.link_url || '').trim();
     if (link && !/^(https?:\/\/|\/(?!\/))/i.test(link)) return res.status(400).json({ error: 'Link must start with https:// or /' });
     const info = await db.run(
-      `INSERT INTO ads (title, type, media_url, link_url, active) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-      [b.title || '', b.type === 'video' ? 'video' : 'image', b.media_url, link || null, 1]
+      `INSERT INTO ads (title, type, media_url, link_url, active, position) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [b.title || '', b.type === 'video' ? 'video' : 'image', b.media_url, link || null, 1, ['story', 'home_new'].includes(b.position) ? b.position : 'home_footer']
     );
     res.json({ id: info.lastInsertRowid });
   } catch (e) { res.status(500).json({ error: e.message }); }

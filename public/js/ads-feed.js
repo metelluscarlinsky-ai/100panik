@@ -41,7 +41,15 @@
   }
 
   function renderFeed() {
-    $('ig-feed').innerHTML = ads.map(function (ad) {
+    fill('ig-feed', ads.filter(function (a) { return a.position !== 'story' && a.position !== 'home_new'; }));
+    var below = ads.filter(function (a) { return a.position === 'home_new'; });
+    fill('ig-feed-below', below);
+    $('ads-below').hidden = !below.length;
+    observeCards();
+  }
+
+  function fill(boxId, list) {
+    $(boxId).innerHTML = list.map(function (ad) {
       var media = isVideo(ad)
         ? '<video src="' + esc(ad.media_url) + '" muted loop playsinline preload="metadata"></video><span class="ig-sound">🔇</span>'
         : '<img src="' + esc(ad.media_url) + '" alt="' + esc(ad.title || 'Promo') + '" loading="lazy">';
@@ -59,7 +67,9 @@
         (ad.title ? '<p class="ig-text"><strong>100panik</strong> ' + esc(ad.title) + '</p>' : '') +
       '</article>';
     }).join('');
+  }
 
+  function observeCards() {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         var video = entry.target.querySelector('video');
@@ -111,7 +121,9 @@
 
   function initFeed() {
     var lastTap = 0, lastCard = null, timer;
-    $('ig-feed').addEventListener('click', function (e) {
+    $('ig-feed').addEventListener('click', onCardClick);
+    $('ig-feed-below').addEventListener('click', onCardClick);
+    function onCardClick(e) {
       var card = e.target.closest('.ig-card');
       if (!card) return;
       var button = e.target.closest('[data-act]');
@@ -133,7 +145,7 @@
         }, 300);
       }
       lastTap = now; lastCard = card;
-    });
+    }
     $('ig-stories').addEventListener('click', function (e) {
       var item = e.target.closest('.ig-story');
       if (item) openStory(Number(item.dataset.i));
@@ -233,11 +245,13 @@
     if (!$('ig-feed')) return;
     initFeed();
     Promise.all([
-      fetch('/api/ads', { headers: authHeaders() }).then(function (r) { return r.json(); }),
+      fetch('/api/ads?stories=1', { headers: authHeaders() }).then(function (r) { return r.json(); }),
       fetch('/api/public-settings').then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (result) {
       if (!Array.isArray(result[0]) || !result[0].length) return;
-      ads = result[0];
+      // Story yo parèt an premye nan wonn yo
+      ads = result[0].filter(function (a) { return a.position === 'story'; })
+        .concat(result[0].filter(function (a) { return a.position !== 'story'; }));
       avatar = result[1].brand_avatar || LOGO;
       $('ads-section').hidden = false;
       renderStories();

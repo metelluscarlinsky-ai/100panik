@@ -19,7 +19,11 @@ function getCustomerId(req) {
 router.get('/', async (req, res) => {
   try {
     const customerId = getCustomerId(req);
-    const rows = await db.all('SELECT * FROM ads WHERE active = 1 ORDER BY sort_order ASC, created_at DESC');
+    // Story yo sòti sèlman ak ?stories=1, epi yo dire 24è
+    const storyRule = req.query.stories === '1'
+      ? "(position IS DISTINCT FROM 'story' OR created_at > NOW() - INTERVAL '24 hours')"
+      : "position IS DISTINCT FROM 'story'";
+    const rows = await db.all(`SELECT * FROM ads WHERE active = 1 AND ${storyRule} ORDER BY sort_order ASC, created_at DESC`);
     let likedIds = [];
     let archivedIds = [];
     if (customerId) {

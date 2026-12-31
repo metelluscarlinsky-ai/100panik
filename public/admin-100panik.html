@@ -152,7 +152,10 @@
       <div id="page-ads" class="page-content hidden">
         <div class="page-header">
           <h1>Ads</h1>
-          <button class="btn btn-primary" style="width:auto;" onclick="openModal('modal-ad')">+ Add Ad</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" onclick="newAd('story')">+ Add Story</button>
+            <button class="btn btn-primary" style="width:auto;" onclick="newAd('home_new')">+ Add Ad</button>
+          </div>
         </div>
         <div class="products-grid" id="ads-list"></div>
       </div>
@@ -252,6 +255,11 @@
       <button class="close-btn" onclick="closeModal('modal-ad')">&times;</button>
     </div>
     <form id="form-ad">
+      <div class="form-group"><label>Placement</label><select id="a-position">
+        <option value="story">Story (24 hours)</option>
+        <option value="home_new">Home: below New Arrivals</option>
+        <option value="home_footer">Home: above New Arrivals</option>
+      </select></div>
       <div class="form-group"><label>Title / Caption (optional)</label><input type="text" id="a-title" maxlength="200"></div>
       <div class="form-group"><label>Link (optional)</label><input type="text" id="a-link" placeholder="/collection.html"></div>
       <div class="form-group"><label>Photo or video (50 MB max)</label><input type="file" id="a-file" accept="image/*,video/mp4,video/webm,video/quicktime" required></div>
@@ -276,6 +284,6 @@
 </div>
 
 <div id="toast" class="toast"></div>
-<script src="/js/admin.js?v=2026123101"></script>
+<script src="/js/admin.js?v=2026123102"></script>
 </body>
 </html>
