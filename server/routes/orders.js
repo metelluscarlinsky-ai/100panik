@@ -1,20 +1,32 @@
 const express = require('express');
 const { nanoid } = require('nanoid');
+const jwt = require('jsonwebtoken');
 const db = require('../models/db');
+const { CUSTOMER_SECRET } = require('../middleware/customer-auth');
 const router = express.Router();
 
 router.post('/', async (req, res) => {
   const {
     customer_name, email, phone, address, department, city, notes,
-    shipping_method, payment_method, promo_code, items
+    shipping_method, payment_method, promo_code, affiliate_code, items
   } = req.body || {};
 
   if (!customer_name || !phone || !address || !department) {
     return res.status(400).json({ error: 'Chan obligatwa manke' });
   }
-  if (!Array.isArray(items) || items.length === 0) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
     return res.status(400).json({ error: 'Panye vid' });
   }
+  if (items.some(it => !it || !Number.isInteger(it.product_id) || !Number.isInteger(it.quantity) || it.quantity < 1 || it.quantity > 99)) {
+    return res.status(400).json({ error: 'Kantite oswa pwodwi envalid' });
+  }
+
+  // Si kliyan an konekte, mare kòmand lan ak kont li
+  let customerId = null;
+  try {
+    const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+    if (token) customerId = jwt.verify(token, CUSTOMER_SECRET).id;
+  } catch (e) {}
 
   const client = await db.pool.connect();
   try {
@@ -23,12 +35,15 @@ router.post('/', async (req, res) => {
     let subtotal = 0;
     const resolved = [];
     for (const it of items) {
-      const r = await client.query('SELECT * FROM products WHERE id = $1', [it.product_id]);
+      const r = await client.query('SELECT * FROM products WHERE id = $1 AND active = 1', [it.product_id]);
       const prod = r.rows[0];
-      if (!prod) throw new Error('Pwodwi #' + it.product_id + ' pa egziste');
-      if (prod.stock < it.quantity) throw new Error('Stock ensifizan pou ' + prod.name);
+      if (!prod) throw new Error('Pwodwi #' + it.product_id + ' pa disponib');
+      // Retire stock la tousuit: de kliyan pa ka achte menm dènye pyès la
+      const upd = await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1', [it.quantity, prod.id]);
+      if (!upd.rowCount) throw new Error('Stock ensifizan pou ' + prod.name);
       subtotal += prod.price * it.quantity;
-      const imgs = JSON.parse(prod.images || '[]');
+      let imgs = [];
+      try { imgs = JSON.parse(prod.images || '[]'); } catch (e) {}
       resolved.push({
         product_id: prod.id,
         name: prod.name,
@@ -66,12 +81,12 @@ router.post('/', async (req, res) => {
       `INSERT INTO orders
        (order_number, customer_name, email, phone, address, department, city, notes,
         shipping_method, shipping_cost, subtotal, discount, total, promo_code,
-        payment_method, status, tracking)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+        payment_method, status, tracking, affiliate_code, customer_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
        RETURNING id`,
       [order_number, customer_name, email || null, phone, address, department, city || null, notes || null,
        shipping_method || 'standard', shipping_cost, subtotal, discount, total,
-       validPromo ? validPromo.code : null, payment_method || 'cod', 'pending', tracking, affiliate_code || null]
+       validPromo ? validPromo.code : null, payment_method || 'cod', 'pending', tracking, affiliate_code || null, customerId]
     );
     const orderId = orderRes.rows[0].id;
 
@@ -81,11 +96,14 @@ router.post('/', async (req, res) => {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [orderId, it.product_id, it.name, it.price, it.quantity, it.size, it.color, it.image]
       );
-      await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [it.quantity, it.product_id]);
     }
 
     if (validPromo) {
       await client.query('UPDATE promo_codes SET uses = uses + 1 WHERE id = $1', [validPromo.id]);
+    }
+
+    if (affiliate_code) {
+      await client.query("UPDATE affiliates SET total_sales = COALESCE(total_sales, 0) + 1 WHERE code = $1 AND status = 'active'", [affiliate_code]);
     }
 
     await client.query('COMMIT');

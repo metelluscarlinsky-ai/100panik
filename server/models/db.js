@@ -157,12 +157,34 @@ async function initDb() {
   console.log('✅ Tab yo pare');
 }
 
+// ---------- MIGRATION ----------
+async function migrate() {
+  try { await initDb(); } catch (e) { console.error('initDb:', e.message); }
+  const pairs = 'id SERIAL PRIMARY KEY, ad_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW()';
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS ad_likes (${pairs}, UNIQUE (ad_id, customer_id))`,
+    `CREATE TABLE IF NOT EXISTS ad_archives (${pairs}, UNIQUE (ad_id, customer_id))`,
+    `CREATE TABLE IF NOT EXISTS ad_comments (${pairs}, user_name TEXT, comment TEXT NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS affiliates (id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL,
+       code TEXT UNIQUE NOT NULL, status TEXT DEFAULT 'active', total_sales INTEGER DEFAULT 0,
+       total_earnings REAL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW())`,
+    'ALTER TABLE ads ADD COLUMN IF NOT EXISTS likes INTEGER DEFAULT 0',
+    'ALTER TABLE ads ADD COLUMN IF NOT EXISTS views INTEGER DEFAULT 0',
+    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS affiliate_code TEXT',
+    'ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_id INTEGER'
+  ];
+  for (const sql of statements) {
+    try { await pool.query(sql); } catch (e) { console.error('Migrasyon:', e.message); }
+  }
+  console.log('✅ Baz done a ajou');
+}
+
 // ---------- SEED ----------
 async function seed() {
   const u = await get('SELECT COUNT(*)::int AS c FROM users');
-  if (u.c === 0) {
-    const email = process.env.ADMIN_EMAIL || 'metalluscarlinsky@gmail.com';
-    const pass = process.env.ADMIN_PASS || '32924776';
+  if (u.c === 0 && process.env.ADMIN_EMAIL && process.env.ADMIN_PASS) {
+    const email = process.env.ADMIN_EMAIL.toLowerCase();
+    const pass = process.env.ADMIN_PASS;
     const hash = bcrypt.hashSync(pass, 10);
     await run('INSERT INTO users (username, password) VALUES ($1, $2)', [email, hash]);
     console.log('✅ Admin kreye: ' + email);
@@ -224,4 +246,4 @@ async function seed() {
   }
 }
 
-module.exports = { query, get, all, run, pool, initDb, seed };
+module.exports = { query, get, all, run, pool, initDb, migrate, seed };

@@ -5,7 +5,13 @@ const { createClient } = require('@supabase/supabase-js');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
 
-const supabase = createClient(SUPABASE_URL || '', SUPABASE_KEY || '');
+// Kreye kliyan an sèlman lè nou bezwen l (sinon sèvè a kraze si kle yo manke)
+let client = null;
+function getSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_KEY manke sou sèvè a');
+  if (!client) client = createClient(SUPABASE_URL, SUPABASE_KEY);
+  return client;
+}
 const BUCKET = 'products-images'; // NON BUCKET LA SE PLURYE (AK YON S)
 
 const storage = multer.memoryStorage();
@@ -27,7 +33,8 @@ const upload = multer({
 });
 
 async function uploadToSupabase(file) {
-  const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+  const supabase = getSupabase();
+  const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg';
   const filename = Date.now() + '-' + Math.random().toString(36).slice(2, 9) + ext;
 
   const result = await supabase.storage
@@ -45,4 +52,4 @@ async function uploadToSupabase(file) {
   return urlResult.data.publicUrl;
 }
 
-module.exports = { upload, supabase, uploadToSupabase, BUCKET };
+module.exports = { upload, uploadToSupabase, BUCKET };

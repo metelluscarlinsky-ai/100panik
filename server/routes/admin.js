@@ -69,12 +69,17 @@ router.post('/upload', upload.array('images', 10), async (req, res) => {
 });
 
 router.get('/orders', async (req, res) => {
-  try { res.json(await db.all('SELECT * FROM orders ORDER BY created_at DESC')); } catch (e) { res.status(500).json({ error: e.message }); }
+  try {
+    const orders = await db.all('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200');
+    const items = await db.all('SELECT * FROM order_items WHERE order_id = ANY($1::int[])', [orders.map(o => o.id)]);
+    res.json(orders.map(o => ({ ...o, items: items.filter(i => i.order_id === o.id) })));
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 router.put('/orders/:id/status', async (req, res) => {
   try {
     const { status } = req.body;
+    if (!['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
     await db.run('UPDATE orders SET status = $1 WHERE id = $2', [status, req.params.id]);
     res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -102,16 +107,22 @@ router.post('/ads', async (req, res) => {
   try {
     const b = req.body || {};
     if (!b.media_url) return res.status(400).json({ error: 'Media required' });
+    const link = String(b.link_url || '').trim();
+    if (link && !/^(https?:\/\/|\/(?!\/))/i.test(link)) return res.status(400).json({ error: 'Link must start with https:// or /' });
     const info = await db.run(
-      `INSERT INTO ads (title, type, media_url, active) VALUES ($1,$2,$3,$4) RETURNING id`,
-      [b.title || '', b.type || 'image', b.media_url, 1]
+      `INSERT INTO ads (title, type, media_url, link_url, active) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+      [b.title || '', b.type === 'video' ? 'video' : 'image', b.media_url, link || null, 1]
     );
     res.json({ id: info.lastInsertRowid });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 router.delete('/ads/:id', async (req, res) => {
-  try { await db.run('DELETE FROM ads WHERE id = $1', [req.params.id]); res.json({ success: true }); } 
+  try {
+    for (const table of ['ad_likes', 'ad_comments', 'ad_archives']) await db.run(`DELETE FROM ${table} WHERE ad_id = $1`, [req.params.id]);
+    await db.run('DELETE FROM ads WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 

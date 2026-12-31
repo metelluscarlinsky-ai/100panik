@@ -7,6 +7,7 @@
 <link rel="manifest" href="/manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css?v=17202512.17">
+<link rel="stylesheet" href="/css/ads-feed.css?v=2026123101">
 <title>100PANIK — Futurist Premium Clothing</title>
 <style>
   /* 1. FÒSE FOTO A PLEN EKRAN AN */
@@ -101,7 +102,6 @@
         <span style="color: #00f0ff !important; font-weight: 800; text-shadow: 0 0 10px rgba(0,240,255,0.8);">PANIK</span> 
         <span style="color: #000000 !important; font-weight: 800; background: transparent !important;">BRAND</span>
       </span>
-      </span>
       
       
 
@@ -115,6 +115,13 @@
         </a>
       </div>
     </div>
+  </section>
+
+  <!-- PIBLISITE: stories + fil tankou Instagram -->
+  <section class="ig-section" id="ads-section" hidden>
+    <div class="ig-stories" id="ig-stories"></div>
+    <div class="ig-feed" id="ig-feed"></div>
+    <a class="ig-more" href="/ads.html">Reels &amp; comments &#8250;</a>
   </section>
 
   <!-- SEKSYON PWODWI (NOUVO RIVE) -->
@@ -132,21 +139,14 @@
     </div>
   </section>
 
-  <!-- SEKSYON PIBLISITE (TOUJOU VIZIB) -->
-  <section class="ads-section" id="ads-section">
-    <h2>Ads & Promotions</h2>
-    <p style="color: #888; font-size: 14px; margin: 0 0 0 19px;">Discover our latest updates and videos</p>
-    <div class="ads-grid" id="ads-grid">
-      <p style="color:#888; grid-column:1/-1; text-align:center; padding:20px;">Loading ads...</p>
-    </div>
-  </section>
 </main>
 
 <!-- FOOTER MOUNT (app.js ap chaje l) -->
 <div id="footer-mount"></div>
 
 <!-- CHAJE FONKSYON YO -->
-<script src="/js/app.js?v=17202512.17"></script>
+<script src="/js/app.js?v=2026123101"></script>
+<script src="/js/ads-feed.js?v=2026123101"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   
@@ -164,14 +164,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     grid.innerHTML = products.slice(0, 4).map(p => {
       let imgTag = '';
       if (p.images && p.images.length > 0 && p.images[0]) {
-        imgTag = '<img src="' + p.images[0] + '" alt="' + p.name + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display=\'none\'">';
+        imgTag = '<img src="' + Panik.escapeHTML(p.images[0]) + '" alt="' + Panik.escapeHTML(p.name) + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display=\'none\'">';
       } else {
         imgTag = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px;">No Image</div>';
       }
       
       return '<a href="/product.html?slug=' + p.slug + '" style="text-decoration:none; color:#fff; display:block;">' +
         '<div style="aspect-ratio:3/4; background:#222; border-radius:12px; overflow:hidden; margin-bottom:15px;">' + imgTag + '</div>' +
-        '<h3 style="font-size:16px; margin:0 0 5px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + p.name + '</h3>' +
+        '<h3 style="font-size:16px; margin:0 0 5px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + Panik.escapeHTML(p.name) + '</h3>' +
         '<div style="color:#00f0ff; font-weight:bold;">' + p.price + ' HTG</div>' +
       '</a>';
     }).join('');
@@ -179,26 +179,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('featured-products').innerHTML = '<p style="color:#ff0040; grid-column:1/-1; text-align:center; padding:20px;">Error loading products.</p>';
   }
 
-  // 2. CHAJE PIBLISITE YO
-  try {
-    const resA = await fetch('/api/ads');
-    const ads = await resA.json();
-    const adsGrid = document.getElementById('ads-grid');
-    
-    if (Array.isArray(ads) && ads.length > 0) {
-      adsGrid.innerHTML = ads.map(ad => {
-        let media = ad.type === 'video' 
-          ? '<video src="' + ad.media_url + '" muted loop autoplay playsinline></video>'
-          : '<img src="' + ad.media_url + '" alt="Promo">';
-        return '<a href="/ads.html" class="ad-card">' + media + '</a>';
-      }).join('');
-    } else {
-      // Si pa gen pub nan baz done a, montre yon mesaj
-      adsGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; background:#141414; border-radius:16px; border:1px dashed #333; color:#888;">No active ads right now. Check back later!</div>';
-    }
-  } catch (e) { 
-    document.getElementById('ads-grid').innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; background:#141414; border-radius:16px; border:1px dashed #333; color:#ff0040;">Error loading ads.</div>';
-  }
 });
 </script>
 </body>

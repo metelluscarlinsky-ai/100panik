@@ -65,7 +65,7 @@
   </div>
 </div>
 
-<script src="/js/app-v2.js?v=c73f"></script>
+<script src="/js/app.js?v=2026123101"></script>
 <script>
   let currentAff = null;
 
@@ -109,10 +109,12 @@
     document.getElementById('stat-sales').textContent = currentAff.total_sales || 0;
     document.getElementById('stat-earnings').textContent = (currentAff.total_earnings || 0) + ' HTG';
 
-    fetch('/api/affiliate/' + currentAff.id + '/stats')
+    fetch('/api/affiliate/' + currentAff.id + '/stats?code=' + encodeURIComponent(currentAff.code))
       .then(res => res.json())
       .then(data => {
         const list = document.getElementById('orders-list');
+        if (!data.orders) return;
+        document.getElementById('stat-sales').textContent = data.orders.length;
         if (data.orders.length === 0) {
           list.innerHTML = '<div style="padding:20px; color:#888; text-align:center;">No orders yet.</div>';
           return;

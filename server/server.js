@@ -9,6 +9,7 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+app.set('trust proxy', 1); // Render: sinon tout moun pataje menm limit la
 
 // ---------- MIDDLEWARE ----------
 app.use(cors());
@@ -73,7 +74,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 // ---------- WOUT ADMIN (KORIJE) ----------
 app.get('/admin-100panik', (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
-  res.sendFile(path.join(__dirname, '..', 'public', 'admin-100panik-v2.html'));
+  res.sendFile(path.join(__dirname, '..', 'public', 'admin-100panik.html'));
 });
 
 // ---------- FALLBACK ----------
@@ -90,6 +91,9 @@ app.use((err, req, res, next) => {
   }
   res.status(500).json({ error: 'Erè sèvè' });
 });
+
+// Ajoute tab/kolòn ki manke yo (pa efase anyen)
+require('./models/db').migrate().catch(e => console.error('Migrasyon:', e.message));
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`

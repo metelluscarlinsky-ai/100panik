@@ -111,6 +111,7 @@
 
   <div class="nav-tabs" id="mobile-nav">
     <div class="nav-chip active" data-page="dashboard">Dashboard</div>
+    <div class="nav-chip" data-page="orders">Orders</div>
     <div class="nav-chip" data-page="products">Products</div>
     <div class="nav-chip" data-page="ads">Ads</div>
     <div class="nav-chip" data-page="affiliates">Affiliates</div>
@@ -121,7 +122,8 @@
   <div class="app-layout">
     <div class="sidebar hidden" id="desktop-sidebar">
       <div class="nav-chip active" data-page="dashboard">Dashboard</div>
-      <div class="nav-chip" data-page="products">Products</div>
+      <div class="nav-chip" data-page="orders">Orders</div>
+    <div class="nav-chip" data-page="products">Products</div>
       <div class="nav-chip" data-page="ads">Ads</div>
       <div class="nav-chip" data-page="affiliates">Affiliates</div>
 <div class="nav-chip" data-page="archives">Archives</div>
@@ -134,10 +136,15 @@
         <div class="stats-grid" id="stats-container"></div>
       </div>
 
+      <div id="page-orders" class="page-content hidden">
+        <div class="page-header"><h1>Orders</h1></div>
+        <div class="products-grid" id="orders-list"></div>
+      </div>
+
       <div id="page-products" class="page-content hidden">
         <div class="page-header">
           <h1>Products</h1>
-          <button class="btn btn-primary" style="width:auto;" onclick="openModal('modal-prod')">+ Add Product</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="newProduct()">+ Add Product</button>
         </div>
         <div class="products-grid" id="products-list"></div>
       </div>
@@ -245,11 +252,10 @@
       <button class="close-btn" onclick="closeModal('modal-ad')">&times;</button>
     </div>
     <form id="form-ad">
-      <div class="form-group"><label>Titlele (Optional)</label><input type="text" id="a-title"></div>
-      
-      <div class="form-group"><label>File</label><input type="file" id="a-file" onchange="uploadImg(this, 'a-img-url')"></div>
-      <input type="hidden" id="a-img-url">
-      <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save Ad</button>
+      <div class="form-group"><label>Title / Caption (optional)</label><input type="text" id="a-title" maxlength="200"></div>
+      <div class="form-group"><label>Link (optional)</label><input type="text" id="a-link" placeholder="/collection.html"></div>
+      <div class="form-group"><label>Photo or video (50 MB max)</label><input type="file" id="a-file" accept="image/*,video/mp4,video/webm,video/quicktime" required></div>
+      <button type="submit" class="btn btn-primary" style="margin-top:10px;">Publish Ad</button>
     </form>
   </div>
 </div>
@@ -270,6 +276,6 @@
 </div>
 
 <div id="toast" class="toast"></div>
-<script src="/js/admin.js?v=1795481810703"></script>
+<script src="/js/admin.js?v=2026123101"></script>
 </body>
 </html>

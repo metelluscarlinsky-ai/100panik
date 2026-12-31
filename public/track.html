@@ -37,7 +37,7 @@
 <div id="footer-mount"></div>
 
 <script src="/js/customer.js"></script>
-<script src="/js/app-v2.js?v=5f32"></script>
+<script src="/js/app.js?v=2026123101"></script>
 <script src="/js/cart.js?v=17202727.3"></script>
 <script src="/js/pwa.js" defer></script>
 <script>
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
             <div>
               <div class="text-muted" style="font-size:12px;">Date</div>
-              <div style="font-weight:600;">${new Datee(order.created_at).toLocaleDateeString('fr-FR')}</div>
+              <div style="font-weight:600;">${new Date(order.created_at).toLocaleDateString('fr-FR')}</div>
             </div>
             <div>
               <div class="text-muted" style="font-size:12px;">Total</div>

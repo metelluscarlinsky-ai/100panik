@@ -11,8 +11,14 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
-        value: metalluscarlinsky@gmail.com
+        sync: false
       - key: ADMIN_PASS
-        value: 32924776
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
       - key: NODE_VERSION
         value: 22.5.0

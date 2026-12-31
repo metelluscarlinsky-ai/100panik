@@ -117,10 +117,10 @@ router.post('/change-password', requireCustomer, async (req, res) => {
 
 router.get('/orders', requireCustomer, async (req, res) => {
   try {
-    const c = await db.get('SELECT email, phone FROM customers WHERE id = $1', [req.customer.id]);
+    const c = await db.get('SELECT email FROM customers WHERE id = $1', [req.customer.id]);
     const orders = await db.all(
-      'SELECT * FROM orders WHERE email = $1 OR phone = $2 ORDER BY created_at DESC',
-      [c.email, c.phone]
+      'SELECT * FROM orders WHERE customer_id = $1 OR LOWER(email) = $2 ORDER BY created_at DESC',
+      [req.customer.id, c.email]
     );
     res.json(orders);
   } catch (e) { res.status(500).json({ error: 'Erè' }); }
@@ -128,10 +128,10 @@ router.get('/orders', requireCustomer, async (req, res) => {
 
 router.get('/orders/:id', requireCustomer, async (req, res) => {
   try {
-    const c = await db.get('SELECT email, phone FROM customers WHERE id = $1', [req.customer.id]);
+    const c = await db.get('SELECT email FROM customers WHERE id = $1', [req.customer.id]);
     const order = await db.get('SELECT * FROM orders WHERE id = $1', [req.params.id]);
     if (!order) return res.status(404).json({ error: 'Pa jwenn' });
-    if (order.email !== c.email && order.phone !== c.phone) {
+    if (order.customer_id !== req.customer.id && String(order.email || '').toLowerCase() !== c.email) {
       return res.status(403).json({ error: 'Aksè refize' });
     }
     const items = await db.all('SELECT * FROM order_items WHERE order_id = $1', [order.id]);

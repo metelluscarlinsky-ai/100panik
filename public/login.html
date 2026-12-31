@@ -78,7 +78,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     
     // Verifye si gen yon paj pou w tounen sou li
     const redirect = new URLSearchParams(location.search).get('redirect');
-    location.href = redirect || '/account.html';
+    location.href = /^\/(?![\/\\])/.test(redirect || '') ? redirect : '/account.html';
     
   } catch (err2) {
     err.textContent = err2.message;

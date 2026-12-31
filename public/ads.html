@@ -120,6 +120,7 @@
 <body>
 
 <div class="top-nav">
+  <a href="/" class="nav-btn" style="text-decoration:none; position:absolute; left:15px;">&#8249; 100PANIK</a>
   <button class="nav-btn active" onclick="switchView('reels')" id="btn-reels">Reels</button>
   <button class="nav-btn" onclick="switchView('feed')" id="btn-feed">Feed</button>
 </div>
@@ -163,6 +164,7 @@
 
   fetch('/api/public-settings').then(r => r.json()).then(s => { if (s.brand_avatar) brandAvatar = s.brand_avatar; });
 
+  function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function isLoggedIn() { return !!localStorage.getItem('panik_customer_token'); }
 
   function switchView(view) {
@@ -181,13 +183,15 @@
   document.addEventListener('DOMContentLoaded', async () => {
     await fetchAllData();
     renderAll();
+    const target = new URLSearchParams(location.search).get('ad');
+    if (target) { switchView('feed'); document.getElementById('post-' + Number(target))?.scrollIntoView(); }
   });
 
   async function fetchAllData() {
     try {
-      const [resAds, resPosts] = await Promise.all([ fetch('/api/ads'), fetch('/api/customer-posts') ]);
+      const t = localStorage.getItem('panik_customer_token');
+      const resAds = await fetch('/api/ads', { headers: t ? { Authorization: 'Bearer ' + t } : {} });
       allAds = await resAds.json();
-      allUserPosts = await resPosts.json();
     } catch (e) { console.error(e); }
   }
 
@@ -214,7 +218,7 @@
   function renderReelSlide(ad) {
     return `
       <div class="reel-slide" id="reel-${ad.id}">
-        <video src="${ad.media_url}" class="reel-media" loop muted playsinline autoplay></video>
+        <video src="${esc(ad.media_url)}" class="reel-media" loop muted playsinline autoplay></video>
         
         <!-- BOUTON SON AN ISIT LA -->
         <button class="sound-btn" onclick="toggleSound(this)">
@@ -223,8 +227,8 @@
 
         <div class="reel-overlay">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
-            <img src="${brandAvatar}" style="width:40px;height:40px;border-radius:50%;border:2px solid #fff; object-fit:cover;">
-            <div style="font-size: 20px; font-weight: 700;">${ad.title || '100PANIK'}</div>
+            <img src="${esc(brandAvatar)}" style="width:40px;height:40px;border-radius:50%;border:2px solid #fff; object-fit:cover;">
+            <div style="font-size: 20px; font-weight: 700;">${esc(ad.title || '100PANIK')}</div>
             <div style="font-size: 13px; color: #ccc; margin-left: 10px;">👁 ${ad.views || 0} views</div>
           </div>
           <div class="reel-actions">
@@ -252,17 +256,17 @@
     if (isVid) {
       mediaHTML = `
         <div class="ig-media-container" onclick="switchView('reels')">
-          <video src="${ad.media_url}" class="ig-media feed-video" muted loop autoplay playsinline></video>
+          <video src="${esc(ad.media_url)}" class="ig-media feed-video" muted loop autoplay playsinline></video>
         </div>
       `;
     } else {
-      mediaHTML = `<div class="ig-media-container" onclick="openImageLightbox('${ad.media_url}')">
-        <img src="${ad.media_url}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'">
+      mediaHTML = `<div class="ig-media-container" onclick="openImageLightbox(this.querySelector('img').src)">
+        <img src="${esc(ad.media_url)}" class="ig-media" onerror="this.src='https://via.placeholder.com/500x600/141414/666666?text=No+Image'">
       </div>`;
     }
 
-    let userAvatar = isUserPost ? `<div class="ig-avatar" style="display:flex;align-items:center;justify-content:center;background:#333;color:#fff;">${ad.user_name.charAt(0)}</div>` : `<img src="${brandAvatar}" class="ig-avatar">`;
-    let userName = isUserPost ? ad.user_name : '100panik';
+    let userAvatar = isUserPost ? `<div class="ig-avatar" style="display:flex;align-items:center;justify-content:center;background:#333;color:#fff;">${esc(ad.user_name.charAt(0))}</div>` : `<img src="${esc(brandAvatar)}" class="ig-avatar">`;
+    let userName = isUserPost ? esc(ad.user_name) : '100panik';
 
     return `
       <div class="ig-post" id="post-${ad.id}">
@@ -282,7 +286,8 @@
           </div>
           <div class="ig-likes" id="feed-likes-${ad.id}">${ad.likes || 0} likes • ${ad.views || 0} views</div>
         ` : ''}
-        <div class="ig-caption">${ad.caption || ad.title || ''}</div>
+        <div class="ig-caption">${esc(ad.caption || ad.title || '')}</div>
+        ${/^(https?:\/\/|\/(?!\/))/i.test(ad.link_url || '') ? `<a href="${esc(ad.link_url)}" style="display:block; margin:0 16px 8px; color:var(--cyan); font-weight:600; font-size:14px;">Shop now &#8250;</a>` : ''}
         
         <div id="feed-comments-${ad.id}" style="padding: 0 16px; margin-bottom: 10px; max-height: 100px; overflow-y: auto; font-size:13px; color:#ccc;"></div>
         
@@ -373,7 +378,7 @@
       // Si se komantè pa w, montre bouton efase a
       let delBtn = (currentUser && c.customer_id === currentUser.id) ? `<button class="delete-comment-btn" onclick="deleteComment(${c.id}, 'feed', ${id})">&times;</button>` : '';
       return `<div style="margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
-        <div><span style="font-weight:600; color:#fff;">${c.user_name}</span> ${c.comment}</div>
+        <div><span style="font-weight:600; color:#fff;">${esc(c.user_name)}</span> ${esc(c.comment)}</div>
         ${delBtn}
       </div>`;
     }).join('');
@@ -532,8 +537,8 @@
       
       return `<div class="modal-comment-item" style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 1px solid #222; padding: 10px 0;">
         <div style="flex:1;">
-          <span style="font-weight:600; color:#00f0ff; font-size:13px; display:block; margin-bottom:3px;">${c.user_name}</span> 
-          <span style="color:#ccc; font-size:14px;">${c.comment}</span>
+          <span style="font-weight:600; color:#00f0ff; font-size:13px; display:block; margin-bottom:3px;">${esc(c.user_name)}</span> 
+          <span style="color:#ccc; font-size:14px;">${esc(c.comment)}</span>
         </div>
         ${delBtn}
       </div>`;

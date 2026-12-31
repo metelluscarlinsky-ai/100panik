@@ -113,7 +113,7 @@
 <script>
 document.getElementById('reg-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const fd = new FormDatea(e.target);
+  const fd = new FormData(e.target);
   const err = document.getElementById('reg-err');
   const btn = document.getElementById('reg-btn');
   err.textContent = '';

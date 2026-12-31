@@ -3,7 +3,7 @@
 // ============================================
 const jwt = require('jsonwebtoken');
 
-const SECRET = process.env.JWT_SECRET || 'dev_secret_panik';
+const SECRET = require('./secret');
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';

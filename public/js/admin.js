@@ -16,7 +16,22 @@ function logout() {
   window.location.reload();
 }
 
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
 function openModal(id) { document.getElementById(id).classList.add('open'); }
+// Yon fòm vid chak fwa (sinon "Add" te ka ekri sou dènye pwodwi ou te modifye a)
+function newProduct() {
+  document.getElementById('form-prod').reset();
+  document.getElementById('p-id').value = '';
+  document.getElementById('p-img-url').value = '';
+  window.editing = null;
+  currentSizes = []; currentColors = [];
+  document.querySelectorAll('#sizes-container .chip, #colors-container .chip').forEach(function(c) { c.classList.remove('active'); });
+  openModal('modal-prod');
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // ============ KONEKSYON ============
@@ -67,6 +82,7 @@ function setupNav(selector) {
 
       if (item.dataset.page === 'products') loadProds();
       if (item.dataset.page === 'ads') loadAds();
+      if (item.dataset.page === 'orders') loadOrders();
       if (item.dataset.page === 'dashboard') loadStats();
       if (item.dataset.page === 'archives') loadArchives();
       if (item.dataset.page === 'affiliates') loadAffiliates();
@@ -163,22 +179,121 @@ function setupSettingsForms() {
 }
 
 // ============ UPLOAD ============
+var uploading = false;
+
+// Foto telefòn yo twò gwo: nou redui yo anvan nou voye yo
+function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve(file);
+  return new Promise(function(resolve) {
+    var img = new Image();
+    var src = URL.createObjectURL(file);
+    img.onload = function() {
+      var scale = Math.min(1, 1440 / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(src);
+      canvas.toBlob(function(blob) {
+        resolve(blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file);
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function() { URL.revokeObjectURL(src); resolve(file); };
+    img.src = src;
+  });
+}
+
+function uploadFile(file, onProgress) {
+  return shrinkImage(file).then(function(ready) {
+    if (ready.size > 50 * 1024 * 1024) throw new Error('File is too big (50 MB max)');
+    return new Promise(function(resolve, reject) {
+      var fd = new FormData();
+      fd.append('images', ready);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', API + '/admin/upload');
+      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100));
+      };
+      xhr.onload = function() {
+        var data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status === 200 && data.files && data.files[0]) resolve(data.files[0]);
+        else reject(new Error(data.error || ('Upload failed (' + xhr.status + ')')));
+      };
+      xhr.onerror = function() { reject(new Error('Upload failed: check your connection')); };
+      xhr.send(fd);
+    });
+  });
+}
+
 function uploadImg(input, targetId) {
   if (!input.files || !input.files[0]) return;
-  var fd = new FormData();
-  fd.append('images', input.files[0]);
+  uploading = true;
   showToast('Uploading...');
-  fetch(API + '/admin/upload', {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + token },
-    body: fd
-  })
-  .then(function(res) { return res.json().then(function(data) { if (!res.ok) throw new Error(data.error); return data; }); })
-  .then(function(data) {
-    document.getElementById(targetId).value = data.files[0];
-    showToast('Upload complete!');
-  })
-  .catch(function(err) { alert('Upload Error: ' + err.message); });
+  uploadFile(input.files[0])
+    .then(function(url) { document.getElementById(targetId).value = url; showToast('Upload complete!'); })
+    .catch(function(err) { alert('Upload Error: ' + err.message); })
+    .then(function() { uploading = false; });
+}
+
+// ============ NOUVO PIB ============
+document.getElementById('form-ad').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var file = document.getElementById('a-file').files[0];
+  if (!file) return alert('Choose a photo or a video.');
+  var btn = this.querySelector('button[type=submit]');
+  var form = this;
+  btn.disabled = true;
+  btn.textContent = 'Uploading...';
+  var isVideo = file.type.indexOf('video/') === 0;
+  uploadFile(file, function(p) { btn.textContent = 'Uploading ' + p + '%'; })
+    .then(function(url) {
+      return apiCall('/admin/ads', 'POST', {
+        title: document.getElementById('a-title').value.trim(),
+        link_url: document.getElementById('a-link').value.trim(),
+        type: isVideo ? 'video' : 'image',
+        media_url: url
+      });
+    })
+    .then(function() {
+      form.reset();
+      closeModal('modal-ad');
+      showToast('Ad published!');
+      loadAds();
+    })
+    .catch(function(err) { alert(err.message); })
+    .then(function() { btn.disabled = false; btn.textContent = 'Publish Ad'; });
+});
+
+// ============ KÒMAND ============
+function loadOrders() {
+  apiCall('/admin/orders').then(function(orders) {
+    var list = document.getElementById('orders-list');
+    if (!orders.length) { list.innerHTML = '<p style="color:#888; text-align:center;">No orders yet.</p>'; return; }
+    list.innerHTML = orders.map(function(o) {
+      return '<div class="product-card" style="flex-direction:column; align-items:stretch;">' +
+        '<div class="product-info"><h3>' + esc(o.order_number) + ' · ' + esc(o.customer_name) + '</h3>' +
+        '<p>' + esc(o.phone) + ' — ' + esc(o.address) + ', ' + esc(o.department) + ' · ' + esc(o.payment_method) + '</p>' +
+        '<p>' + (o.items || []).map(function(i) {
+          return esc(i.name) + (i.size ? ' (' + esc(i.size) + ')' : '') + ' × ' + Number(i.quantity);
+        }).join('<br>') + '</p>' +
+        '<p><b>' + Number(o.total) + ' HTG</b> · ' + new Date(o.created_at).toLocaleString() + '</p></div>' +
+        '<select class="form-group" style="padding:10px; border-radius:8px;" onchange="setOrderStatus(' + Number(o.id) + ', this.value)">' +
+        ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(function(s) {
+          return '<option' + (s === o.status ? ' selected' : '') + '>' + s + '</option>';
+        }).join('') + '</select></div>';
+    }).join('');
+  }).catch(function(err) { console.error(err); });
+}
+
+function setOrderStatus(id, status) {
+  apiCall('/admin/orders/' + id + '/status', 'PUT', { status: status })
+    .then(function() { showToast('Status updated'); })
+    .catch(function(err) { alert(err.message); });
 }
 
 // ============ DASHBOARD ============
@@ -204,8 +319,8 @@ function loadProds() {
     prods.forEach(function(p) {
       var img = (p.images && p.images.length > 0) ? p.images[0] : '/images/placeholder.jpg';
       html += '<div class="product-card">' +
-        '<img src="' + img + '">' +
-        '<div class="product-info"><h3>' + p.name + '</h3><p>Price: ' + p.price + ' HTG | Stock: ' + (p.stock || 0) + '</p></div>' +
+        '<img src="' + esc(img) + '">' +
+        '<div class="product-info"><h3>' + esc(p.name) + '</h3><p>Price: ' + p.price + ' HTG | Stock: ' + (p.stock || 0) + '</p></div>' +
         '<div class="product-actions">' +
           '<button class="btn btn-outline" onclick="editProd(' + p.id + ')">Edit</button>' +
           '<button class="btn btn-danger" onclick="deleteProd(' + p.id + ')">Delete</button>' +
@@ -217,16 +332,20 @@ function loadProds() {
 
 document.getElementById('form-prod').addEventListener('submit', function(e) {
   e.preventDefault();
+  if (uploading) return alert('Please wait for the photo upload to finish.');
   var id = document.getElementById('p-id').value;
+  var old = (id && window.editing) || {};
+  var photo = document.getElementById('p-img-url').value;
+  var rest = (old.images || []).slice(1);
   var body = {
     name: document.getElementById('p-name').value,
     price: Number(document.getElementById('p-price').value),
     stock: Number(document.getElementById('p-stock').value),
     category: document.getElementById('p-cat').value || 'general',
     description: document.getElementById('p-desc').value,
-    images: document.getElementById('p-img-url').value ? [document.getElementById('p-img-url').value] : [],
+    images: photo ? [photo].concat(rest) : [],
     sizes: currentSizes, colors: currentColors,
-    compare_price: 0, featured: 0, active: 1
+    compare_price: old.compare_price || 0, featured: old.featured || 0, active: old.active === 0 ? false : true
   };
   var url = id ? '/admin/products/' + id : '/admin/products';
   var method = id ? 'PUT' : 'POST';
@@ -239,6 +358,8 @@ document.getElementById('form-prod').addEventListener('submit', function(e) {
 
 function editProd(id) {
   var p = window.prodsList.find(function(x) { return x.id === id; });
+  window.editing = p;
+  document.getElementById('p-file').value = '';
   document.getElementById('p-id').value = p.id;
   document.getElementById('p-name').value = p.name;
   document.getElementById('p-price').value = p.price;
@@ -273,11 +394,11 @@ function loadAds() {
     
     var html = '';
     ads.forEach(function(a) {
-      var media = a.type === 'image' ? '<img src="' + a.media_url + '" style="width:100%; height:150px; object-fit:cover; border-radius:12px;">' : '<div style="width:100%; height:150px; background:#222; display:flex; align-items:center; justify-content:center; color:#888; border-radius:12px;">Video</div>';
+      var media = a.type === 'image' ? '<img src="' + esc(a.media_url) + '" style="width:100%; height:150px; object-fit:cover; border-radius:12px;">' : '<video src="' + esc(a.media_url) + '" style="width:100%; height:150px; object-fit:cover; border-radius:12px;" muted playsinline controls preload="metadata"></video>';
       
       html += '<div class="product-card" style="flex-direction: column; align-items: stretch; padding: 15px;">' +
         '<div style="margin-bottom: 15px;">' + media + '</div>' +
-        '<h3 style="font-size:16px; margin-bottom:15px; color:#fff;">' + (a.title || 'Ad') + '</h3>' +
+        '<h3 style="font-size:16px; margin-bottom:15px; color:#fff;">' + esc(a.title || 'Ad') + '</h3>' +
         
         '<div style="display:flex; justify-content:space-around; background:#0a0a0a; padding:12px; border-radius:10px; border:1px solid #222; margin-bottom:15px;">' +
           '<div style="text-align:center;">' +
@@ -357,8 +478,8 @@ function loadAffiliates() {
       var color = a.status === 'active' ? '#00ff88' : '#ff0040';
       html += '<div class="product-card">' +
         '<div class="product-info">' +
-          '<h3>' + a.name + ' <span style="font-size:12px; color:' + color + ';">(' + a.status + ')</span></h3>' +
-          '<p style="margin-bottom:5px;">Email: ' + a.email + '</p>' +
+          '<h3>' + esc(a.name) + ' <span style="font-size:12px; color:' + color + ';">(' + a.status + ')</span></h3>' +
+          '<p style="margin-bottom:5px;">Email: ' + esc(a.email) + '</p>' +
           '<p style="margin-bottom:5px; font-weight:bold; color:var(--cyan);">Code: ' + a.code + '</p>' +
           '<p style="margin-bottom:5px;">Sales: ' + a.total_sales + ' | Earned: ' + a.total_earnings + ' HTG</p>' +
         '</div>' +
@@ -407,10 +528,10 @@ function loadArchives() {
     archives.forEach(function(a) {
       html += '<div class="product-card" style="flex-direction: column; align-items: stretch;">' +
         '<div style="display:flex; gap:15px; align-items:center;">' +
-          '<img src="' + a.media_url + '" style="width:60px; height:60px; border-radius:8px; object-fit:cover;">' +
+          '<img src="' + esc(a.media_url) + '" style="width:60px; height:60px; border-radius:8px; object-fit:cover;">' +
           '<div style="flex:1;">' +
-            '<h3 style="font-size:16px; margin:0 0 5px 0; color:#fff;">' + (a.ad_title || 'Ad') + '</h3>' +
-            '<p style="font-size:13px; color:#888; margin:0;">Archived by: <b style="color:#00f0ff;">' + a.customer_name + '</b></p>' +
+            '<h3 style="font-size:16px; margin:0 0 5px 0; color:#fff;">' + esc(a.ad_title || 'Ad') + '</h3>' +
+            '<p style="font-size:13px; color:#888; margin:0;">Archived by: <b style="color:#00f0ff;">' + esc(a.customer_name) + '</b></p>' +
             '<p style="font-size:11px; color:#666; margin:2px 0 0 0;">' + new Date(a.created_at).toLocaleString() + '</p>' +
           '</div>' +
         '</div>' +

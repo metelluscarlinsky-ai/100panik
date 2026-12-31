@@ -141,7 +141,7 @@
 <div id="footer-mount"></div>
 
 <script src="/js/customer.js"></script>
-<script src="/js/app-v2.js?v=b01f"></script>
+<script src="/js/app.js?v=2026123101"></script>
 <script src="/js/cart.js?v=17202727.3"></script>
 <script src="/js/pwa.js" defer></script>
 <script>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <img src="${i.image || '/images/placeholder.jpg'}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;">
       <div style="flex:1;font-size:13px;">
         <div style="font-weight:600;">${escapeHTML(i.name)}</div>
-        <div class="text-muted" style="font-size:11px;">x${i.quantity}${i.size ? ' - ' + i.size : ''}${i.color ? ' / ' + i.color : ''}</div>
+        <div class="text-muted" style="font-size:11px;">x${i.quantity}${i.size ? ' - ' + escapeHTML(i.size) : ''}${i.color ? ' / ' + escapeHTML(i.color) : ''}</div>
       </div>
       <div style="font-weight:600;font-size:13px;color:var(--neon);">${formatPrice(i.price * i.quantity)}</div>
     </div>
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.disabled = true;
     btn.textContent = 'Ap trete...';
 
-    const fd = new FormDatea(form);
+    const fd = new FormData(form);
     const body = {
       customer_name: fd.get('customer_name'),
       phone: fd.get('phone'),
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       payment_method: fd.get('payment_method'),
       promo_code: promoCode,
       
-      affiliate_code: document.getElementById('affiliate-input').value.trim() || localStorage.getItem('panik_affiliate') || null,
+      affiliate_code: localStorage.getItem('panik_affiliate') || null,
       items: Store.cart.map(i => ({
         product_id: i.product_id,
         quantity: i.quantity,
@@ -288,7 +288,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     try {
-      const res = await api('/api/orders', { method: 'POST', body });
+      const token = localStorage.getItem('panik_customer_token');
+      const res = await api('/api/orders', { method: 'POST', body, headers: token ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } : {} });
       Store.cart = [];
       window.Panik.saveCart();
       sessionStorage.setItem('last_order', JSON.stringify(res));

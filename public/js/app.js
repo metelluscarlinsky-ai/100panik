@@ -113,7 +113,7 @@ function productCardHTML(p) {
     <div class="product-card" style="position:relative; display:flex; flex-direction:column;">
       <a href="/product.html?slug=${encodeURIComponent(p.slug)}" style="display:block; flex:1;">
         <div class="product-image" style="background:#222; position:relative; aspect-ratio:3/4; overflow:hidden;">
-          <img src="${finalImg}" alt="${escapeHTML(p.name)}" loading="lazy" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='https://via.placeholder.com/400x600/141414/666666?text=Error'">
+          <img src="${escapeHTML(finalImg)}" alt="${escapeHTML(p.name)}" loading="lazy" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='https://via.placeholder.com/400x600/141414/666666?text=Error'">
           ${p.featured ? '<span class="product-badge">New</span>' : ''}
           ${onSale ? '<span class="product-badge sale" style="left:auto;right:12px;">SALE</span>' : ''}
         </div>
@@ -139,7 +139,9 @@ window.addToCartBySlug = async function(slug) {
   try {
     const p = await api('/api/products/' + encodeURIComponent(slug));
     if (window.PanikCart && window.PanikCart.addToCart) {
-      window.PanikCart.addToCart(p, 1, 'M', 'Default');
+      if (p.stock < 1) return toast('Fini stock', 'error');
+      const size = p.sizes.includes('M') ? 'M' : (p.sizes[0] || null);
+      window.PanikCart.addToCart(p, 1, size, p.colors[0] || null);
     } else {
       toast('Cart not loaded', 'error');
     }
@@ -156,6 +158,10 @@ async function api(path, options = {}) {
   if (!res.ok) { const err = await res.json().catch(() => ({ error: 'Erè' })); throw new Error(err.error || `Erè ${res.status}`); }
   return res.json();
 }
+
+// Sove kòd afilye ki nan lyen an (?ref=AFF-XXXXX)
+const refCode = new URLSearchParams(location.search).get('ref');
+if (refCode && /^AFF-[A-Z0-9]{1,10}$/i.test(refCode)) localStorage.setItem('panik_affiliate', refCode.toUpperCase());
 
 window.Panik = { Store, api, toast, formatPrice, productCardHTML, escapeHTML, saveCart, updateCartBadge };
 document.addEventListener('DOMContentLoaded', () => { renderHeader(); renderFooter(); updateCartBadge(); });

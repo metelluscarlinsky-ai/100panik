@@ -1,0 +1,46 @@
+/* 100PANIK - Stories ak fil piblisite */
+.ig-section { max-width: 470px; margin: 0 auto; padding: 20px 0 10px; color: #fff; }
+.ig-section[hidden] { display: none; }
+.ig-stories { display: flex; gap: 14px; overflow-x: auto; padding: 0 12px 16px; scrollbar-width: none; }
+.ig-story { background: none; border: 0; color: inherit; width: 76px; flex: none; cursor: pointer; padding: 0; }
+.ig-story small { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-ring { display: inline-block; padding: 2.5px; border-radius: 50%; line-height: 0; background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); }
+.ig-ring img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #000; background: #fff; }
+.ig-story .ig-ring img { width: 64px; height: 64px; }
+.ig-story.seen .ig-ring { background: #444; }
+.ig-feed { display: flex; flex-direction: column; gap: 18px; }
+.ig-card { background: #000; border: 1px solid #262626; border-radius: 8px; overflow: hidden; }
+.ig-card header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.ig-card header strong, .ig-card header small { display: block; font-size: 13px; line-height: 1.3; }
+.ig-card header small { color: #a8a8a8; font-size: 11px; }
+.ig-media { position: relative; aspect-ratio: 4 / 5; background: #111; user-select: none; touch-action: manipulation; }
+.ig-media img, .ig-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ig-sound { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); border-radius: 50%; padding: 5px 8px; font-size: 13px; }
+.ig-burst { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; }
+.ig-burst svg { width: 110px; height: 110px; fill: #fff; }
+.ig-burst.go { animation: ig-burst .8s ease-out; }
+@keyframes ig-burst { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.ig-cta { display: flex; justify-content: space-between; padding: 11px 14px; background: #00f0ff; color: #000; font-weight: 700; font-size: 14px; text-decoration: none; }
+.ig-bar { display: flex; align-items: center; gap: 16px; padding: 10px 12px 6px; }
+.ig-bar button, .ig-bar a { background: none; border: 0; padding: 0; color: #fff; cursor: pointer; line-height: 0; }
+.ig-bar svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.ig-bar .ig-right { margin-left: auto; }
+.ig-bar .liked { color: #ff3040; }
+.ig-bar .liked svg, .ig-bar .saved svg { fill: currentColor; }
+.ig-likes-count { padding: 0 12px; font-size: 13px; font-weight: 600; margin: 0; }
+.ig-text { padding: 4px 12px 0; font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+.ig-card p:last-child { padding-bottom: 14px; }
+.ig-more { display: block; text-align: center; padding: 16px; color: #00f0ff; font-size: 14px; font-weight: 600; text-decoration: none; }
+
+#ig-view { display: none; position: fixed; inset: 0; z-index: 10000; background: #111; justify-content: center; }
+#ig-view.open { display: flex; }
+.ig-frame { position: relative; width: 100%; max-width: 430px; height: 100vh; height: 100dvh; background: #000; color: #fff; }
+.ig-progress { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 4px; z-index: 2; }
+.ig-progress i { flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.35); }
+.ig-progress b { display: block; height: 100%; background: #fff; }
+.ig-view-head { position: absolute; top: 20px; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; z-index: 2; text-shadow: 0 1px 3px #000; }
+.ig-view-head small { opacity: .8; }
+.ig-view-head button { margin-left: auto; background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; padding: 4px 8px; }
+.ig-view-media { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.ig-view-media img, .ig-view-media video { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ig-view-cta { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2; background: #fff; color: #000; padding: 12px 28px; border-radius: 50px; font-weight: 700; white-space: nowrap; text-decoration: none; }

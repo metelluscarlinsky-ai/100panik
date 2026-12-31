@@ -5,8 +5,14 @@ const { signToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Rate limiting retire pou devlopman
-router.post('/login', async (req, res) => {
+const limiter = require('express-rate-limit')({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: { error: 'Twop tantativ. Eseye ankò nan 15 minit.' }
+});
+
+router.post('/login', limiter, async (req, res) => {
   try {
     const body = req.body || {};
     const username = String(body.username || '').trim().toLowerCase();
@@ -32,7 +38,7 @@ router.post('/login', async (req, res) => {
     res.json({ token: token, user: { id: user.id, username: user.username } });
   } catch (e) {
     console.error('LOGIN ERÈ:', e);
-    res.status(500).json({ error: 'Erè sèvè: ' + e.message });
+    res.status(500).json({ error: 'Erè sèvè' });
   }
 });
 

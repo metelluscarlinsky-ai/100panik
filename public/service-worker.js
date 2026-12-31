@@ -1,6 +1,6 @@
 // 100PANIK - Service Worker
 // Cache First (assets) + Network First (API)
-var VERSION = 'panik-v1791991632';
+var VERSION = 'panik-v2026123101';
 var STATIC_CACHE = VERSION + '-static';
 var DYNAMIC_CACHE = VERSION + '-dynamic';
 var IMAGE_CACHE = VERSION + '-images';
@@ -19,6 +19,8 @@ var STATIC_ASSETS = [
   '/offline.html',
   '/css/style.css',
   '/js/app.js',
+  '/js/ads-feed.js',
+  '/css/ads-feed.css',
   '/js/cart.js',
   '/js/pwa.js',
   '/js/customer.js',
@@ -57,6 +59,15 @@ self.addEventListener('fetch', function(event) {
   if (req.method !== 'GET') return;
 
   var url = new URL(req.url);
+
+  // Pa janm sove repons ki gen done pèsonèl
+  if (req.headers.has('Authorization')) return;
+
+  // Kòd sit la: rezo anvan, pou moun yo toujou gen dènye vèsyon an
+  if (/\.(js|css)$/.test(url.pathname) && url.origin === self.location.origin) {
+    event.respondWith(networkFirst(req, STATIC_CACHE));
+    return;
+  }
 
   // Pa entèfere ak admin
   if (url.pathname.indexOf('/api/admin') === 0) return;

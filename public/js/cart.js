@@ -80,7 +80,7 @@ function renderCartPage() {
   P.Store.cart.forEach(function(item) {
     html += '<div class="cart-item" style="display:flex; gap:16px; align-items:center; background:#141414; border:1px solid #222; border-radius:12px; padding:16px; margin-bottom:12px;">' +
       '<div style="width:80px; height:80px; border-radius:8px; overflow:hidden; background:#000; flex-shrink:0;">' +
-        '<img src="' + (item.image || '/images/placeholder.jpg') + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.src=\'https://via.placeholder.com/80/141414/666?text=No+Img\'">' +
+        '<img src="' + P.escapeHTML(item.image || '/images/logo.png') + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.src=\'https://via.placeholder.com/80/141414/666?text=No+Img\'">' +
       '</div>' +
       '<div style="flex:1;">' +
         '<div style="font-weight:600; color:#fff; font-size:16px; margin-bottom:4px;">' + P.escapeHTML(item.name) + '</div>' +

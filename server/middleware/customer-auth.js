@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const SECRET = (process.env.JWT_SECRET || 'dev_secret_panik') + '_customer';
+const SECRET = require('./secret') + '_customer';
 
 function signCustomerToken(customer) {
   return jwt.sign(

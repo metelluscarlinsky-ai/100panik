@@ -3,7 +3,7 @@ const db = require('../models/db');
 const { requireCustomer } = require('../middleware/customer-auth');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
-const SECRET = (process.env.JWT_SECRET || 'dev_secret_panik') + '_customer';
+const SECRET = require('../middleware/secret') + '_customer';
 
 function getCustomerId(req) {
   const authHeader = req.headers.authorization;
@@ -19,7 +19,7 @@ function getCustomerId(req) {
 router.get('/', async (req, res) => {
   try {
     const customerId = getCustomerId(req);
-    const rows = await db.all('SELECT * FROM ads WHERE active = 1 ORDER BY sort_order ASC');
+    const rows = await db.all('SELECT * FROM ads WHERE active = 1 ORDER BY sort_order ASC, created_at DESC');
     let likedIds = [];
     let archivedIds = [];
     if (customerId) {
@@ -100,11 +100,12 @@ router.get('/:id/comments', async (req, res) => {
 router.post('/:id/comments', requireCustomer, async (req, res) => {
   try {
     const { comment } = req.body;
-    if (!comment) return res.status(400).json({ error: 'Comment required' });
+    const text = String(comment || '').trim().slice(0, 500);
+    if (!text) return res.status(400).json({ error: 'Comment required' });
     const customer = await db.get('SELECT full_name FROM customers WHERE id = $1', [req.customer.id]);
     await db.run(
       'INSERT INTO ad_comments (ad_id, customer_id, user_name, comment) VALUES ($1, $2, $3, $4)',
-      [req.params.id, req.customer.id, customer.full_name, comment]
+      [req.params.id, req.customer.id, customer.full_name, text]
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
