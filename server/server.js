@@ -60,6 +60,29 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
   maxAge: '7d'
 }));
 
+// ---------- APERÇU LYEN PUB ----------
+app.get(['/ads', '/ads.html'], async (req, res, next) => {
+  const id = parseInt(req.query.ad, 10);
+  if (!(id > 0 && id <= 2147483647)) return next();
+  try {
+    const db = require('./models/db');
+    const ad = await db.get('SELECT * FROM ads WHERE id = $1 AND active = 1', [id]);
+    if (!ad) return next();
+    const esc = v => String(v || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const base = req.protocol + '://' + req.get('host');
+    const video = ad.type === 'video';
+    const image = video ? (ad.thumb_url || base + '/images/logo.jpg') : ad.media_url;
+    const meta = `<meta property="og:title" content="${esc(ad.title || '100PANIK')}">
+<meta property="og:description" content="100PANIK">
+<meta property="og:url" content="${esc(base + '/ads.html?ad=' + id)}">
+<meta property="og:image" content="${esc(image)}">
+<meta name="twitter:card" content="summary_large_image">
+${video ? `<meta property="og:video" content="${esc(ad.media_url)}">` : ''}`;
+    const html = require('fs').readFileSync(path.join(__dirname, '..', 'public', 'ads.html'), 'utf8');
+    res.send(html.replace('</head>', () => meta + '\n</head>'));
+  } catch (e) { next(); }
+});
+
 // ---------- STATIC PUBLIC ----------
 app.use(express.static(path.join(__dirname, '..', 'public'), {
   extensions: ['html'],

@@ -5,6 +5,7 @@
   var LOGO = '/images/logo.jpg';
   var avatar = LOGO;
   var ads = [];
+  var stories = [];
   var viewed = {};
   var story = { i: 0, elapsed: 0, duration: 5000, paused: false, raf: 0, last: 0 };
 
@@ -33,7 +34,7 @@
 
   function renderStories() {
     var seen = seenList();
-    $('ig-stories').innerHTML = ads.map(function (ad, i) {
+    $('ig-stories').innerHTML = stories.map(function (ad, i) {
       var thumb = isVideo(ad) ? (ad.thumb_url || avatar) : ad.media_url;
       return '<button class="ig-story' + (seen.indexOf(ad.id) > -1 ? ' seen' : '') + '" data-i="' + i + '">' +
         '<span class="ig-ring"><img src="' + esc(thumb) + '" alt=""></span><small>' + esc(ad.title || '100panik') + '</small></button>';
@@ -41,8 +42,7 @@
   }
 
   function renderFeed() {
-    fill('ig-feed', ads.filter(function (a) { return a.position !== 'story' && a.position !== 'home_new'; }));
-    var below = ads.filter(function (a) { return a.position === 'home_new'; });
+    var below = ads.filter(function (a) { return a.position !== 'story'; }); // tout anons yo anba
     fill('ig-feed-below', below);
     $('ads-below').hidden = !below.length;
     observeCards();
@@ -113,21 +113,14 @@
       .then(function () { ad.busy = false; });
   }
 
-  function share(ad) {
-    var url = location.origin + '/ads.html?ad=' + ad.id;
-    if (navigator.share) navigator.share({ title: ad.title || '100PANIK', url: url }).catch(function () {});
-    else navigator.clipboard.writeText(url).then(function () { window.Panik.toast('Link copied', 'success'); });
-  }
-
   function initFeed() {
     var lastTap = 0, lastCard = null, timer;
-    $('ig-feed').addEventListener('click', onCardClick);
     $('ig-feed-below').addEventListener('click', onCardClick);
     function onCardClick(e) {
       var card = e.target.closest('.ig-card');
       if (!card) return;
       var button = e.target.closest('[data-act]');
-      if (button) return button.dataset.act === 'share' ? share(findAd(card.dataset.id)) : toggle(card, button.dataset.act);
+      if (button) return button.dataset.act === 'share' ? window.shareAd(findAd(card.dataset.id)) : toggle(card, button.dataset.act);
       var media = e.target.closest('.ig-media');
       if (!media) return;
       var now = Date.now();
@@ -194,10 +187,10 @@
   }
 
   function showStory(i) {
-    if (i >= ads.length) return closeStory();
+    if (i >= stories.length) return closeStory();
     story.i = Math.max(0, i);
-    var ad = ads[story.i], view = $('ig-view');
-    view.querySelector('.ig-progress').innerHTML = ads.map(function (_, n) {
+    var ad = stories[story.i], view = $('ig-view');
+    view.querySelector('.ig-progress').innerHTML = stories.map(function (_, n) {
       return '<i><b style="width:' + (n < story.i ? 100 : 0) + '%"></b></i>';
     }).join('');
     var media = view.querySelector('.ig-view-media');
@@ -242,18 +235,17 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    if (!$('ig-feed')) return;
+    if (!$('ig-feed-below')) return;
     initFeed();
     Promise.all([
       fetch('/api/ads?stories=1', { headers: authHeaders() }).then(function (r) { return r.json(); }),
       fetch('/api/public-settings').then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (result) {
       if (!Array.isArray(result[0]) || !result[0].length) return;
-      // Story yo parèt an premye nan wonn yo
-      ads = result[0].filter(function (a) { return a.position === 'story'; })
-        .concat(result[0].filter(function (a) { return a.position !== 'story'; }));
+      ads = result[0];
+      stories = ads.filter(function (a) { return a.position === 'story'; });
       avatar = result[1].brand_avatar || LOGO;
-      $('ads-section').hidden = false;
+      $('ads-section').hidden = !stories.length;
       renderStories();
       renderFeed();
     }).catch(function (e) { console.error('Ads:', e); });

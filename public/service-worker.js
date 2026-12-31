@@ -1,6 +1,6 @@
 // 100PANIK - Service Worker
 // Cache First (assets) + Network First (API)
-var VERSION = 'panik-v2026123102';
+var VERSION = 'panik-v2026123103';
 var STATIC_CACHE = VERSION + '-static';
 var DYNAMIC_CACHE = VERSION + '-dynamic';
 var IMAGE_CACHE = VERSION + '-images';
@@ -20,6 +20,7 @@ var STATIC_ASSETS = [
   '/css/style.css',
   '/js/app.js',
   '/js/ads-feed.js',
+  '/js/share-ad.js',
   '/css/ads-feed.css',
   '/js/cart.js',
   '/js/pwa.js',
